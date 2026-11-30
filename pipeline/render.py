@@ -1,12 +1,22 @@
-import json, math, sys, subprocess, os, random
+"""Episode renderer: 'What if the Moon vanished tonight?' (v2 visuals).
+
+Uses fx.py for planets, sky, bloom, grain, camera. Scene timing comes from timing.json
+(written by gen_tts.py). To make a new episode: keep frame()/overlays, write new scene_*
+functions and register them in SCENE_FN.
+Usage: python3 render.py test 1.5 12 ...   |   python3 render.py render 0 2 4 6
+"""
+import json, math, sys, subprocess, os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
+import fx
+from fx import W, H, smoothstep
 
-W, H, FPS = 1080, 1920, 30
+FPS = 30
 FONT = "/usr/share/fonts/opentype/inter/InterDisplay-Black.otf"
 FONT_B = "/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf"
 YELLOW = (255, 214, 10)
 END_HOLD = 2.0
+XFADE = 0.3
 
 meta = json.load(open("timing.json"))
 meta[-1]["end"] += END_HOLD
@@ -15,423 +25,401 @@ TOTAL = meta[-1]["end"]
 KEYWORDS = {"moon", "vanished", "tonight?", "scariest.", "nothing", "gone.", "dark.", "stars",
             "blaze", "tides", "collapse.", "third", "confused.", "clocks", "break.", "full",
             "eclipses.", "ever", "forever.", "scary", "tilt", "wobble,", "wildly.", "comments,",
-            "part", "two.", "next?", "moonless", "second,", "second"}
+            "two.", "next?", "moonless", "second,"}
 
-rng = np.random.default_rng(7)
-fonts = {}
+_fonts = {}
 def font(size, bold=False):
-    key = (size, bold)
-    if key not in fonts:
-        fonts[key] = ImageFont.truetype(FONT_B if bold else FONT, size)
-    return fonts[key]
+    k = (size, bold)
+    if k not in _fonts: _fonts[k] = ImageFont.truetype(FONT_B if bold else FONT, size)
+    return _fonts[k]
 
 def ease(x):
-    x = min(max(x, 0), 1)
-    return 1 - (1 - x) ** 3
+    x = min(max(x, 0), 1); return 1 - (1 - x) ** 3
 
-def clamp(x, a=0, b=1):
-    return min(max(x, a), b)
+def clamp(x, a=0.0, b=1.0): return min(max(x, a), b)
 
-# ---------- precomputed layers ----------
-yy = np.linspace(0, 1, H)[:, None]
-def gradient(top, bottom):
-    top = np.array(top, float); bottom = np.array(bottom, float)
-    g = top + (bottom - top) * yy
-    return np.repeat(g[:, None, :], W, axis=1).reshape(H, W, 3)
-BG_NIGHT = gradient((6, 10, 32), (14, 22, 58))
-BG_DARK = gradient((1, 2, 8), (4, 6, 18))
-BG_RED = gradient((20, 2, 6), (50, 8, 18))
+# ---------------------------------------------------------------- assets
+MOON = fx.Planet("moon", 380)
+EARTH = fx.Planet("earth", 330)
+MOON_HALO = fx.halo(380, (190, 205, 255), 120, 0.5)
+EARTH_HALO = fx.halo(330, (90, 150, 255), 150, 0.25)
+STARS = fx.Stars(900, 5, 0.85)
+NEB = fx.nebula(2)
+NEB_RED = fx.nebula(7, (150, 30, 50), (90, 20, 70), 0.6)
+SKY = fx.gradient((4, 7, 24), (16, 24, 60))
+SKY_DARK = fx.gradient((1, 2, 8), (5, 7, 20))
+SKY_RED = fx.gradient((14, 2, 6), (40, 6, 16))
+MOON_SMALL = MOON.render(rot=0.4).resize((84, 84), Image.LANCZOS)
 
-# stars
-NS = 650
-star_x = rng.uniform(0, W, NS); star_y = rng.uniform(0, H * 0.82, NS)
-star_b = rng.uniform(0.25, 1, NS) ** 2; star_p = rng.uniform(0, 6.28, NS)
-star_s = rng.choice([1, 1, 1, 2, 2, 3], NS)
-star_extra = rng.uniform(0, 1, NS)  # threshold for appearing when sky darkens
-
-def milky_way():
-    small = rng.normal(0, 1, (96, 54))
-    img = Image.fromarray(np.uint8(np.clip((small + 2) * 40, 0, 255))).resize((W, H), Image.BICUBIC)
-    img = img.filter(ImageFilter.GaussianBlur(40))
-    a = np.asarray(img, float) / 255
-    X, Y = np.meshgrid(np.arange(W), np.arange(H))
-    d = np.abs((Y - 0.9 * X - 350)) / 260
-    band = np.exp(-d ** 2) * a
-    col = np.array([150, 160, 230], float)
-    return band[..., None] * col[None, None, :]
-MILKY = milky_way()
-
-def make_moon(R=420):
-    S = 2 * R
-    X, Y = np.meshgrid(np.arange(S) - R + 0.5, np.arange(S) - R + 0.5)
-    r = np.sqrt(X ** 2 + Y ** 2) / R
-    inside = r <= 1
-    base = np.full((S, S), 205.0)
-    # large maria
-    for _ in range(9):
-        cx, cy = rng.uniform(-0.6, 0.6, 2) * R; rr = rng.uniform(0.15, 0.38) * R
-        d = np.sqrt((X - cx) ** 2 + (Y - cy) ** 2) / rr
-        base -= 55 * np.exp(-d ** 4)
-    # craters
-    for _ in range(140):
-        cx, cy = rng.uniform(-1, 1, 2) * R; rr = rng.uniform(0.01, 0.09) * R
-        d = np.sqrt((X - cx) ** 2 + (Y - cy) ** 2) / rr
-        base -= 30 * (d < 1) * (1 - d ** 2)
-        base += 18 * np.exp(-((d - 1.05) / 0.12) ** 2)
-    n = np.asarray(Image.fromarray(np.uint8(rng.uniform(0, 255, (S // 8, S // 8)))).resize((S, S), Image.BICUBIC), float)
-    base += (n - 128) * 0.12
-    limb = np.sqrt(np.clip(1 - r ** 2, 0, 1)) ** 0.35
-    v = np.clip(base * limb, 0, 255)
-    rgb = np.stack([v * 1.0, v * 0.98, v * 0.92], -1)
-    alpha = np.clip((1 - r) * R * 0.8, 0, 1) * 255
-    moon = Image.fromarray(np.uint8(np.dstack([rgb, alpha])), "RGBA")
-    # glow
-    G = int(S * 1.9)
-    gl = Image.new("L", (G, G), 0)
-    ImageDraw.Draw(gl).ellipse([G / 2 - R * 1.05, G / 2 - R * 1.05, G / 2 + R * 1.05, G / 2 + R * 1.05], fill=110)
-    gl = gl.filter(ImageFilter.GaussianBlur(R * 0.35))
-    glow = Image.merge("RGBA", [Image.new("L", (G, G), 200), Image.new("L", (G, G), 215), Image.new("L", (G, G), 255), gl])
-    return moon, glow
-MOON, GLOW = make_moon()
-
-def make_earth(R=330):
-    S = 2 * R
-    X, Y = np.meshgrid(np.arange(S) - R + 0.5, np.arange(S) - R + 0.5)
-    r = np.sqrt(X ** 2 + Y ** 2) / R
-    n = np.asarray(Image.fromarray(np.uint8(rng.uniform(0, 255, (14, 14)))).resize((S, S), Image.BICUBIC), float)
-    n2 = np.asarray(Image.fromarray(np.uint8(rng.uniform(0, 255, (40, 40)))).resize((S, S), Image.BICUBIC), float)
-    land = (n * 0.75 + n2 * 0.25) > 150
-    rgb = np.zeros((S, S, 3)); rgb[:] = (20, 80, 190)
-    rgb[land] = (40, 140, 70)
-    ice = np.abs(Y / R) > 0.8 + 0.12 * (n2 / 255 - 0.5)
-    rgb[ice] = (235, 240, 250)
-    shade = np.clip(0.25 + 0.9 * (1 - ((X / R + 0.5) ** 2 + (Y / R + 0.4) ** 2) * 0.45), 0.15, 1.1)
-    rgb = np.clip(rgb * shade[..., None], 0, 255)
-    atm = np.exp(-((r - 1) / 0.05) ** 2)
-    rgb = np.clip(rgb + atm[..., None] * np.array([25, 60, 140]), 0, 255)
-    alpha = np.clip((1.04 - r) * R, 0, 1) * 255
-    return Image.fromarray(np.uint8(np.dstack([rgb, alpha])), "RGBA")
-EARTH = make_earth()
-
-# hills silhouette
-def hills():
+def make_hills():
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
-    xs = np.arange(0, W + 10, 10)
-    y1 = 1640 + 40 * np.sin(xs / 170) + 25 * np.sin(xs / 61 + 1)
-    d.polygon([(0, H)] + list(zip(xs, y1)) + [(W, H)], fill=(4, 6, 14, 255))
-    # city lights
-    for _ in range(90):
-        x = rng.uniform(0, W); y = 1700 + rng.uniform(0, 200)
-        d.rectangle([x, y, x + 3, y + 3], fill=(255, 200, 120, int(rng.uniform(80, 220))))
+    xs = np.arange(0, W + 8, 8)
+    for layer, (base, amp, col) in enumerate([(1600, 55, (14, 18, 40, 255)), (1660, 40, (7, 9, 22, 255)), (1730, 30, (2, 3, 10, 255))]):
+        y = base + amp * np.sin(xs / (190 - layer * 40) + layer * 2) + amp * 0.5 * np.sin(xs / 47 + layer)
+        d.polygon([(0, H)] + list(zip(xs, y)) + [(W, H)], fill=col)
+    r = np.random.default_rng(3)
+    for _ in range(140):
+        x = r.uniform(0, W); y = 1700 + r.uniform(0, 190)
+        d.ellipse([x - 2, y - 2, x + 2, y + 2], fill=(255, 205, 130, int(r.uniform(90, 230))))
+    haze = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(haze).rectangle([0, 1540, W, 1680], fill=70)
+    haze = haze.filter(ImageFilter.GaussianBlur(60))
+    hz = Image.merge("RGBA", [Image.new("L", (W, H), c) for c in (90, 110, 200)] + [haze])
+    hz.alpha_composite(img)
+    return hz
+HILLS = make_hills()
+
+# moon disintegration particles sampled from the moon image
+_mi = np.asarray(MOON.render(rot=0.55).resize((470, 470)), np.float32)
+_ys, _xs = np.nonzero(_mi[..., 3] > 200)
+_sel = np.random.default_rng(9).choice(len(_xs), 2200, replace=False)
+PX = _xs[_sel] - 235.0; PY = _ys[_sel] - 235.0; PC = _mi[_ys[_sel], _xs[_sel], :3]
+_pr = np.random.default_rng(10)
+PV = _pr.uniform(40, 260, len(PX)); PD = _pr.uniform(0, 0.9, len(PX)); PJ = _pr.normal(0, 0.25, len(PX))
+
+def sky(T, kind="night", neb=0.7, stars=1.0, extra=0.0, drift=None):
+    base = {"night": SKY, "dark": SKY_DARK, "red": SKY_RED}[kind] if isinstance(kind, str) else kind
+    arr = base + (NEB_RED if isinstance(kind, str) and kind == "red" else NEB) * neb
+    img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
+    STARS.draw(img, T, stars, extra, drift or (T * 6, T * 2))
     return img
-HILLS = hills()
 
-# ---------- drawing helpers ----------
-def to_img(arr):
-    return Image.fromarray(np.uint8(np.clip(arr, 0, 255)), "RGB")
-
-def draw_stars(img, t, bright=1.0, extra=0.0):
-    d = ImageDraw.Draw(img)
-    tw = 0.65 + 0.35 * np.sin(t * 2.2 + star_p)
-    for i in range(NS):
-        vis = 1.0 if star_extra[i] < 0.55 else clamp((extra - (star_extra[i] - 0.55) / 0.45) * 3)
-        b = star_b[i] * tw[i] * bright * vis
-        if b < 0.03: continue
-        c = int(255 * clamp(b))
-        s = star_s[i] * (1 + 0.5 * extra * (star_b[i] > 0.6))
-        x, y = star_x[i], star_y[i]
-        d.ellipse([x - s, y - s, x + s, y + s], fill=(c, c, min(255, c + 20)))
-
-def paste_moon(img, cx, cy, scale, alpha=1.0, tint=None):
-    if alpha <= 0.01: return
-    g = GLOW.resize((int(GLOW.width * scale), int(GLOW.height * scale)), Image.BILINEAR)
-    m = MOON.resize((int(MOON.width * scale), int(MOON.height * scale)), Image.BILINEAR)
-    if tint is not None:
-        r, gg, b, a = m.split()
-        arr = np.asarray(m.convert("RGB"), float) * np.array(tint)[None, None, :]
-        m = Image.fromarray(np.uint8(np.clip(arr, 0, 255))).convert("RGBA"); m.putalpha(a)
-    if alpha < 1:
-        for layer in (g, m):
-            a = layer.getchannel("A").point(lambda v: int(v * alpha)); layer.putalpha(a)
-    img.paste(g, (int(cx - g.width / 2), int(cy - g.height / 2)), g)
-    img.paste(m, (int(cx - m.width / 2), int(cy - m.height / 2)), m)
-
-def text_center(d, xy, s, f, fill=(255, 255, 255), stroke=10, sfill=(0, 0, 0), anchor="mm"):
-    d.text(xy, s, font=f, fill=fill, stroke_width=stroke, stroke_fill=sfill, anchor=anchor)
-
-# ---------- captions ----------
-def caption_chunks():
-    chunks = []
-    for sc in meta:
-        for s in sc["sents"]:
-            words = s["text"].split()
-            groups = []; cur = []
-            for w in words:
-                cur.append(w)
-                if len(cur) >= 3 or w[-1] in ".?,!":
-                    groups.append(cur); cur = []
-            if cur: groups.append(cur)
-            total = sum(len(" ".join(g)) + 2 for g in groups)
-            t = s["start"]; dur = s["end"] - s["start"]
-            for g in groups:
-                L = (len(" ".join(g)) + 2) / total * dur
-                chunks.append((t, t + L, g)); t += L
-    return chunks
-CHUNKS = caption_chunks()
-
-def draw_caption(img, T):
-    cur = None
-    for c in CHUNKS:
-        if c[0] <= T < c[1] + 0.12: cur = c
-    if not cur: return
-    st, en, words = cur
-    k = ease((T - st) / 0.12)
-    size = int(92 * (0.85 + 0.15 * k))
-    f = font(size)
-    d = ImageDraw.Draw(img)
-    words_up = [w.upper() for w in words]
-    widths = [d.textlength(w + " ", font=f) for w in words_up]
-    total = sum(widths) - d.textlength(" ", font=f)
-    lines = [[]]; lw = 0
-    for w, wd in zip(words_up, widths):
-        if lw + wd > W - 160 and lines[-1]:
-            lines.append([]); lw = 0
-        lines[-1].append((w, wd)); lw += wd
-    y0 = 1290 - (len(lines) - 1) * size * 0.6
-    for li, line in enumerate(lines):
-        lw = sum(wd for _, wd in line) - d.textlength(" ", font=f)
-        x = W / 2 - lw / 2
-        for w, wd in line:
-            key = w.lower().strip('"')
-            col = YELLOW if key in KEYWORDS else (255, 255, 255)
-            d.text((x, y0 + li * size * 1.15), w, font=f, fill=col, stroke_width=11, stroke_fill=(0, 0, 0), anchor="lm")
-            x += wd
-
-def draw_title(img, sc, T):
-    if not sc["title"]: return
-    lt = T - sc["start"]
-    d = ImageDraw.Draw(img)
-    k = ease(lt / 0.35)
-    f = font(104 if len(sc["title"]) < 16 else 78)
-    y = 360 - (1 - k) * 80
-    # pill behind
-    tw = d.textlength(sc["title"], font=f)
-    pad = 36
-    d.rounded_rectangle([W / 2 - tw / 2 - pad, y - 78, W / 2 + tw / 2 + pad, y + 78], radius=30,
-                        fill=(220, 30, 50) if sc["id"] == "million" else (255, 255, 255))
-    d.text((W / 2, y), sc["title"], font=f, fill=(255, 255, 255) if sc["id"] == "million" else (10, 10, 20), anchor="mm")
-
-def draw_progress(img, T):
-    d = ImageDraw.Draw(img)
-    d.rectangle([0, 0, W, 14], fill=(255, 255, 255, 60))
-    d.rectangle([0, 0, int(W * T / TOTAL), 14], fill=YELLOW)
-
-# ---------- scenes ----------
+# ---------------------------------------------------------------- scenes
 def scene_hook(T, lt, sc):
-    img = to_img(BG_NIGHT + MILKY * 0.25)
-    draw_stars(img, T, 0.8)
     dur = sc["end"] - sc["start"]
-    s = 0.85 + 0.12 * lt / dur
-    glitch = lt > dur - 1.4 and int(lt * 30) % 7 in (0, 3)
-    jx = rng.integers(-25, 25) if glitch else 0
-    paste_moon(img, W / 2 + jx, 820, s, 0.55 if glitch else 1.0, tint=(1.1, 0.55, 0.5) if glitch else None)
+    img = sky(T, neb=0.8)
+    s = 1.0 + 0.06 * lt / dur
+    fx.paste_center(img, MOON_HALO, W / 2, 820, 1.0, s)
+    glitch = lt > dur - 1.5 and int(lt * 30) % 6 in (0, 1, 3)
+    m = MOON.render(rot=0.5 + 0.02 * T, tint=(1.25, 0.6, 0.55) if glitch else None)
+    jx = np.random.default_rng(int(lt * 30)).integers(-30, 30) if glitch else 0
+    fx.paste_center(img, m, W / 2 + jx, 820, 0.6 if glitch else 1.0, s)
     img.paste(HILLS, (0, 0), HILLS)
-    d = ImageDraw.Draw(img)
-    k = ease(lt / 0.3)
-    if lt < 3.2:
-        text_center(d, (W / 2, 300), "WHAT IF THE MOON", font(int(88 * (0.7 + 0.3 * k))), stroke=8)
-        text_center(d, (W / 2, 410), "VANISHED TONIGHT?", font(int(88 * (0.7 + 0.3 * k))), fill=YELLOW, stroke=8)
+    if lt < 3.3:
+        k = ease(lt / 0.35)
+        d = ImageDraw.Draw(img)
+        f = font(int(92 * (0.75 + 0.25 * k)))
+        d.text((W / 2, 300), "WHAT IF THE MOON", font=f, fill="white", stroke_width=9, stroke_fill="black", anchor="mm")
+        d.text((W / 2, 415), "VANISHED TONIGHT?", font=f, fill=YELLOW, stroke_width=9, stroke_fill="black", anchor="mm")
+    img._chroma = 9 if glitch else 0
     return img
 
 def scene_sec(T, lt, sc):
-    img = to_img(BG_NIGHT + MILKY * 0.3)
-    draw_stars(img, T, 0.85)
     dur = sc["end"] - sc["start"]
-    fade_start = dur - 2.6
-    a = 1 - clamp((lt - fade_start) / 1.4)
-    paste_moon(img, W / 2, 700, 0.62, a)
-    d = ImageDraw.Draw(img)
-    # light travel dots moon -> earth
-    if a > 0.05:
-        for i in range(14):
-            p = ((lt * 0.75) + i / 14) % 1
-            y = 700 + 260 + p * 640
-            d.ellipse([W / 2 - 7, y - 7, W / 2 + 7, y + 7], fill=(255, 240, 180, int(255 * a)))
-        text_center(d, (W / 2 + 230, 1060), "1.3 SEC", font(64), fill=YELLOW, stroke=7)
-    # dissolve particles
-    if lt > fade_start:
-        pr = np.random.default_rng(3)
-        q = lt - fade_start
-        for i in range(260):
-            ang = pr.uniform(0, 6.28); sp = pr.uniform(60, 420)
-            r0 = pr.uniform(0, 250)
-            x = W / 2 + math.cos(ang) * (r0 + sp * q); y = 700 + math.sin(ang) * (r0 + sp * q)
-            al = clamp(1 - q / 2.2)
-            c = int(220 * al)
-            rr = pr.uniform(2, 6)
-            d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=(c, c, c))
+    img = sky(T, neb=0.8)
+    fade_start = dur - 2.8
+    q = lt - fade_start
+    a = 1 - clamp(q / 0.5)
+    cx, cy, sc_ = W / 2, 700, 0.62
+    fx.paste_center(img, MOON_HALO, cx, cy, a, sc_)
+    if a > 0: fx.paste_center(img, MOON.render(rot=0.55), cx, cy, a, sc_)
+    d = ImageDraw.Draw(img, "RGBA")
+    if q < 0.3:
+        top, bot = cy + 250, 1590
+        d.line([cx, top, cx, bot], fill=(255, 240, 200, 50), width=6)
+        for i in range(5):
+            p = ((lt * 0.55) + i / 5) % 1
+            y = top + p * (bot - top)
+            for rr, al in ((26, 40), (14, 90), (6, 255)):
+                d.ellipse([cx - rr, y - rr, cx + rr, y + rr], fill=(255, 236, 180, al))
+        d.text((cx + 70, 1120), "1.3 SEC", font=font(70), fill=YELLOW, stroke_width=8, stroke_fill="black", anchor="lm")
+        d.text((cx + 72, 1185), "light travel time", font=font(38, True), fill=(220, 225, 255), stroke_width=5, stroke_fill="black", anchor="lm")
+    if q > 0:
+        t2 = q - PD
+        vis = t2 > 0
+        ang = np.arctan2(PY, PX) + PJ
+        dist = np.hypot(PX, PY) + PV * np.clip(t2, 0, None) * (1 + 0.4 * np.clip(t2, 0, None))
+        x = cx + np.cos(ang) * dist; y = cy + np.sin(ang) * dist + 30 * np.clip(t2, 0, None) ** 2
+        al = np.clip(1 - t2 / 2.0, 0, 1)
+        for i in np.nonzero(vis & (al > 0.02))[0]:
+            c = PC[i]; r = 2.5
+            d.ellipse([x[i] - r, y[i] - r, x[i] + r, y[i] + r], fill=(int(c[0]), int(c[1]), int(c[2]), int(255 * al[i])))
+        # unbroken remainder
+        rem = (~vis)
+        for i in np.nonzero(rem)[0][::2]:
+            c = PC[i]; xx = cx + PX[i]; yy = cy + PY[i]
+            d.rectangle([xx - 2, yy - 2, xx + 2, yy + 2], fill=(int(c[0]), int(c[1]), int(c[2]), 255))
     img.paste(HILLS, (0, 0), HILLS)
     return img
 
 def scene_hour(T, lt, sc):
     dur = sc["end"] - sc["start"]
     k = ease(lt / (dur * 0.7))
-    bg = BG_NIGHT * (1 - k) + BG_DARK * k + MILKY * (0.3 + 0.9 * k)
-    img = to_img(bg)
-    draw_stars(img, T, 0.8 + 0.6 * k, extra=k)
-    # hills with city lights dimmed (keep)
+    base = SKY * (1 - k) + SKY_DARK * k
+    img = sky(T, base, neb=0.7 + 1.1 * k, stars=0.8 + 0.7 * k, extra=k)
+    d = ImageDraw.Draw(img, "RGBA")
+    # shooting star
+    st = lt - 2.2
+    if 0 < st < 0.7:
+        x0, y0 = 900 - st * 900, 250 + st * 380
+        for j in range(20):
+            d.line([x0 + j * 9, y0 - j * 3.8, x0 + (j + 1) * 9, y0 - (j + 1) * 3.8], fill=(255, 255, 255, int(230 * (1 - j / 20) * (1 - st / 0.7))), width=4)
     img.paste(HILLS, (0, 0), HILLS)
-    d = ImageDraw.Draw(img)
-    text_center(d, (W / 2, 560), "MOONLIGHT: 0%", font(70), fill=(255, 255, 255), stroke=7)
+    # moonlight meter
+    v = 1 - k
+    d = ImageDraw.Draw(img, "RGBA")
+    d.rounded_rectangle([190, 560, 890, 610], radius=25, fill=(255, 255, 255, 30), outline=(255, 255, 255, 140), width=3)
+    if v > 0.01: d.rounded_rectangle([196, 566, 196 + 688 * v, 604], radius=20, fill=(255, 230, 140, 230))
+    d.text((W / 2, 510), f"MOONLIGHT  {int(round(v * 100))}%", font=font(58), fill="white", stroke_width=7, stroke_fill="black", anchor="mm")
     return img
 
 def scene_tide(T, lt, sc):
-    img = to_img(BG_DARK + MILKY * 0.6)
-    draw_stars(img, T, 1.1, extra=1)
     dur = sc["end"] - sc["start"]
+    img = sky(T, "dark", neb=1.6, stars=1.4, extra=1)
     k = ease((lt - 0.6) / (dur * 0.6))
-    level = 1080 + k * 330  # water drops
+    level = 1080 + k * 330
     d = ImageDraw.Draw(img, "RGBA")
-    # rocks / shore revealed
-    d.polygon([(0, 1200), (180, 1150), (330, 1230), (520, 1180), (760, 1260), (W, 1210), (W, H), (0, H)], fill=(40, 34, 30, 255))
-    for layer in range(4):
-        pts = [(0, H)]
-        for x in range(0, W + 20, 20):
-            y = level + layer * 40 + 18 * math.sin(x / 90 + T * (1.6 + layer * 0.4)) + 8 * math.sin(x / 33 - T * 2)
-            pts.append((x, y))
-        pts.append((W, H))
-        col = (10 + layer * 6, 40 + layer * 14, 110 + layer * 20, 255)
-        d.polygon(pts, fill=col)
+    # exposed wet sand + rocks
+    sand = np.linspace(0, 1, H - 1000)[:, None]
+    sand_img = Image.fromarray(np.clip(np.broadcast_to((np.array([62, 50, 40]) * (1 - sand[..., None] * 0.5)), (H - 1000, W, 3)), 0, 255).astype(np.uint8)).convert("RGBA")
+    sm = Image.new("L", (W, H - 1000), 0)
+    ImageDraw.Draw(sm).polygon([(0, H)] + [(x, 40 + 35 * math.sin(x / 210 + 1) + 15 * math.sin(x / 70)) for x in range(0, W + 20, 20)] + [(W, H)], fill=255)
+    img.paste(sand_img, (0, 1000), sm)
+    d = ImageDraw.Draw(img, "RGBA")
+    for rx, ry, rw in ((160, 1190, 120), (430, 1240, 80), (780, 1210, 150), (980, 1260, 90)):
+        d.ellipse([rx - rw, ry - rw * 0.45, rx + rw, ry + rw * 0.45], fill=(28, 24, 22, 255))
+    # water body
+    water = Image.new("RGBA", (W, H), (0, 0, 0, 0)); wd = ImageDraw.Draw(water)
+    pts = [(0, H)] + [(x, level + 14 * math.sin(x / 95 + T * 1.7) + 6 * math.sin(x / 31 - T * 2.4)) for x in range(0, W + 12, 12)] + [(W, H)]
+    wd.polygon(pts, fill=(255, 255, 255, 255))
+    grad = np.linspace(0, 1, H)[:, None]
+    wcol = np.broadcast_to(np.array([8, 38, 90]) * (1 - grad[..., None]) * 0.6 + np.array([4, 18, 48]), (H, W, 3))
+    wimg = Image.fromarray(np.clip(wcol, 0, 255).astype(np.uint8)).convert("RGBA"); wimg.putalpha(water.getchannel("A"))
+    img.paste(wimg, (0, 0), wimg)
+    d = ImageDraw.Draw(img, "RGBA")
+    r = np.random.default_rng(4)
+    for i in range(70):  # star glints on water
+        x = r.uniform(0, W); y = level + 40 + r.uniform(0, H - level - 60)
+        a = int(120 * (0.5 + 0.5 * math.sin(T * 3 + i)))
+        d.line([x - 10, y, x + 10, y], fill=(200, 220, 255, a), width=2)
+    for j in range(3):  # foam line
+        y0 = level + j * 6
+        d.line([(x, y0 + 14 * math.sin(x / 95 + T * 1.7) + 6 * math.sin(x / 31 - T * 2.4)) for x in range(0, W + 12, 12)], fill=(220, 235, 255, 140 - j * 40), width=3)
     # gauge
-    gx, gy0, gy1 = 140, 640, 1060
-    d.rounded_rectangle([gx - 34, gy0, gx + 34, gy1], radius=20, outline=(255, 255, 255, 230), width=6)
+    gx, gy0, gy1 = 150, 620, 1040
     frac = 1 - 0.67 * k
-    d.rounded_rectangle([gx - 22, gy1 - 12 - (gy1 - gy0 - 24) * frac, gx + 22, gy1 - 12], radius=12, fill=(80, 170, 255, 255))
-    text_center(d, (gx, gy0 - 50), "TIDE", font(50), stroke=6)
-    text_center(d, (gx + 150, gy1 - 12 - (gy1 - gy0 - 24) * frac), f"{int(round(frac*100))}%", font(64), fill=YELLOW, stroke=7)
+    d.rounded_rectangle([gx - 40, gy0, gx + 40, gy1], radius=30, fill=(255, 255, 255, 25), outline=(255, 255, 255, 200), width=5)
+    d.rounded_rectangle([gx - 27, gy1 - 13 - (gy1 - gy0 - 26) * frac, gx + 27, gy1 - 13], radius=20, fill=(80, 180, 255, 240))
+    d.text((gx, gy0 - 50), "TIDE", font=font(48), fill="white", stroke_width=6, stroke_fill="black", anchor="mm")
+    d.text((gx + 70, gy1 - 13 - (gy1 - gy0 - 26) * frac), f"{int(round(frac * 100))}%", font=font(66), fill=YELLOW, stroke_width=7, stroke_fill="black", anchor="lm")
     return img
 
 def scene_week(T, lt, sc):
-    img = to_img(BG_DARK + MILKY * 0.6)
-    draw_stars(img, T, 1.0, extra=1)
+    img = sky(T, "dark", neb=1.4, stars=1.2, extra=1)
     d = ImageDraw.Draw(img, "RGBA")
-    # wandering lights (hatchlings / creatures lost)
-    pr = np.random.default_rng(11)
-    for i in range(40):
-        px, py = pr.uniform(80, W - 80), pr.uniform(1450, 1800)
-        f1, f2 = pr.uniform(0.3, 1.2, 2); ph = pr.uniform(0, 6, 2)
-        x = px + 120 * math.sin(T * f1 + ph[0]); y = py + 60 * math.sin(T * f2 + ph[1])
-        d.ellipse([x - 9, y - 9, x + 9, y + 9], fill=(140, 255, 170, 200))
-        d.ellipse([x - 22, y - 22, x + 22, y + 22], fill=(140, 255, 170, 40))
-    # broken clock
+    # beach
+    d.rectangle([0, 1430, W, H], fill=(10, 22, 44, 255))
+    d.polygon([(0, 1520)] + [(x, 1520 + 18 * math.sin(x / 140 + T * 0.8)) for x in range(0, W + 20, 20)] + [(W, H), (0, H)], fill=(52, 44, 36, 255))
+    # lost hatchlings wandering the wrong way
+    r = np.random.default_rng(11)
+    for i in range(26):
+        px, py = r.uniform(80, W - 80), r.uniform(1580, 1850)
+        f1, f2 = r.uniform(0.3, 0.9, 2); ph = r.uniform(0, 6, 2)
+        x = px + 110 * math.sin(T * f1 + ph[0]); y = py + 40 * math.sin(T * f2 + ph[1])
+        ang = math.atan2(40 * f2 * math.cos(T * f2 + ph[1]), 110 * f1 * math.cos(T * f1 + ph[0]))
+        hx, hy = x + 16 * math.cos(ang), y + 16 * math.sin(ang)
+        d.ellipse([x - 13, y - 9, x + 13, y + 9], fill=(30, 26, 20, 255), outline=(120, 255, 170, 120), width=2)
+        d.ellipse([hx - 6, hy - 6, hx + 6, hy + 6], fill=(30, 26, 20, 255))
+    # broken clock with glow
     cx, cy, R = W / 2, 760, 250
-    d.ellipse([cx - R, cy - R, cx + R, cy + R], fill=(20, 24, 44, 255), outline=(255, 255, 255, 255), width=12)
+    glow = Image.new("L", (W, H), 0); ImageDraw.Draw(glow).ellipse([cx - R, cy - R, cx + R, cy + R], outline=255, width=18)
+    glow = glow.filter(ImageFilter.GaussianBlur(22))
+    gl_ = Image.merge("RGBA", [Image.new("L", (W, H), c) for c in (120, 160, 255)] + [glow]); img.paste(gl_, (0, 0), gl_)
+    d = ImageDraw.Draw(img, "RGBA")
+    d.ellipse([cx - R, cy - R, cx + R, cy + R], fill=(14, 18, 40, 235), outline=(235, 240, 255, 255), width=10)
     for i in range(12):
         a = i / 12 * 6.283
-        d.line([cx + math.cos(a) * R * 0.82, cy + math.sin(a) * R * 0.82, cx + math.cos(a) * R * 0.94, cy + math.sin(a) * R * 0.94], fill=(255, 255, 255, 255), width=8)
+        d.line([cx + math.cos(a) * R * 0.8, cy + math.sin(a) * R * 0.8, cx + math.cos(a) * R * 0.93, cy + math.sin(a) * R * 0.93], fill="white", width=8)
     a1 = T * 3.1 + 2 * math.sin(T * 5.3); a2 = -T * 7.7 + 1.5 * math.sin(T * 3.9)
     d.line([cx, cy, cx + math.cos(a1) * R * 0.5, cy + math.sin(a1) * R * 0.5], fill=YELLOW, width=18)
-    d.line([cx, cy, cx + math.cos(a2) * R * 0.78, cy + math.sin(a2) * R * 0.78], fill=(255, 80, 80, 255), width=10)
-    d.ellipse([cx - 18, cy - 18, cx + 18, cy + 18], fill=(255, 255, 255, 255))
-    # crack
-    d.line([(cx - 60, cy - R + 10), (cx - 20, cy - 120), (cx - 70, cy - 60), (cx - 10, cy + 10)], fill=(255, 255, 255, 200), width=5)
+    d.line([cx, cy, cx + math.cos(a2) * R * 0.78, cy + math.sin(a2) * R * 0.78], fill=(255, 80, 80), width=10)
+    d.ellipse([cx - 18, cy - 18, cx + 18, cy + 18], fill="white")
+    d.line([(cx - 60, cy - R + 8), (cx - 20, cy - 120), (cx - 75, cy - 60), (cx - 10, cy + 10)], fill=(255, 255, 255, 210), width=5)
     return img
 
 def scene_year(T, lt, sc):
-    img = to_img(BG_DARK + MILKY * 0.5)
-    draw_stars(img, T, 1.0, extra=1)
-    d = ImageDraw.Draw(img, "RGBA")
-    months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
     dur = sc["end"] - sc["start"]
+    img = sky(T, "dark", neb=1.3, stars=1.1, extra=1)
+    months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+    d = ImageDraw.Draw(img, "RGBA")
     for i, m in enumerate(months):
-        r, c = divmod(i, 3)
-        x = 210 + c * 330; y = 560 + r * 175
-        gone = lt > 0.5 + i * (dur * 0.55 / 12)
-        d.rounded_rectangle([x - 140, y - 75, x + 140, y + 75], radius=22, fill=(255, 255, 255, 22), outline=(255, 255, 255, 90), width=3)
-        d.text((x - 110, y), m, font=font(44, True), fill=(255, 255, 255, 230), anchor="lm")
-        mx = x + 75
-        if not gone:
-            d.ellipse([mx - 42, y - 42, mx + 42, y + 42], fill=(235, 232, 220, 255))
-        else:
-            d.ellipse([mx - 42, y - 42, mx + 42, y + 42], outline=(255, 90, 90, 255), width=5)
-            d.line([mx - 30, y - 30, mx + 30, y + 30], fill=(255, 90, 90, 255), width=7)
+        r_, c = divmod(i, 3)
+        x = 210 + c * 330; y = 560 + r_ * 180
+        tg = 0.5 + i * (dur * 0.5 / 12)
+        k = clamp((lt - tg) / 0.35)
+        d.rounded_rectangle([x - 145, y - 78, x + 145, y + 78], radius=24, fill=(255, 255, 255, 26), outline=(255, 255, 255, 80), width=2)
+        d.text((x - 115, y), m, font=font(46, True), fill=(255, 255, 255, 235), anchor="lm")
+        mx = x + 78
+        if k < 1:
+            fx.paste_center(img, MOON_SMALL, mx, y, 1 - k)
+        if k > 0:
+            d = ImageDraw.Draw(img, "RGBA")
+            for a in range(0, 360, 30):
+                d.arc([mx - 42, y - 42, mx + 42, y + 42], a, a + 18, fill=(255, 90, 90, int(255 * k)), width=5)
+            d.line([mx - 26, y - 26, mx + 26, y + 26], fill=(255, 90, 90, int(255 * k)), width=7)
+        d = ImageDraw.Draw(img, "RGBA")
     return img
 
 def scene_million(T, lt, sc):
     pulse = 0.5 + 0.5 * math.sin(lt * 3.5)
-    img = to_img(BG_DARK * 0.7 + BG_RED * (0.4 + 0.3 * pulse) + MILKY * 0.3)
-    draw_stars(img, T, 0.9, extra=1)
+    img = sky(T, "red", neb=0.8 + 0.5 * pulse, stars=0.9, extra=1)
     tilt = 23.5 + 22 * math.sin(lt * 0.9) * math.sin(lt * 0.37 + 0.6) + 9 * math.sin(lt * 2.3)
     if lt < 1.6: tilt = 23.5
-    e = EARTH.rotate(-tilt + 23.5, resample=Image.BICUBIC, expand=False)
-    shake = (rng.integers(-14, 14), rng.integers(-14, 14)) if lt < 0.6 else (0, 0)
-    cx, cy = W / 2 + shake[0], 860 + shake[1]
-    img.paste(e, (int(cx - e.width / 2), int(cy - e.height / 2)), e)
+    cx, cy = W / 2, 880
+    fx.paste_center(img, EARTH_HALO, cx, cy)
+    e = EARTH.render(rot=lt * 0.5, tilt=math.radians(tilt), cloud_rot=lt * 0.58, light=(-0.6, 0.25, 0.75))
+    fx.paste_center(img, e, cx, cy)
     d = ImageDraw.Draw(img, "RGBA")
-    a = math.radians(tilt)
-    L = 420
-    d.line([cx - math.sin(a) * L, cy - math.cos(a) * L, cx + math.sin(a) * L, cy + math.cos(a) * L], fill=(255, 255, 255, 230), width=7)
-    d.line([cx, cy - 430, cx, cy + 430], fill=(255, 255, 255, 70), width=3)
-    text_center(d, (W / 2, 1520), f"TILT: {tilt:4.1f}°", font(80), fill=(255, 90, 90) if abs(tilt - 23.5) > 5 else (255, 255, 255), stroke=8)
+    a = math.radians(tilt); L = 440
+    d.line([cx, cy - 420, cx, cy + 420], fill=(255, 255, 255, 60), width=3)
+    for w_, al in ((14, 50), (6, 255)):
+        d.line([cx - math.sin(a) * L, cy - math.cos(a) * L, cx + math.sin(a) * L, cy + math.cos(a) * L], fill=(255, 120, 120, al) if abs(tilt - 23.5) > 5 else (255, 255, 255, al), width=w_)
+    col = (255, 100, 100) if abs(tilt - 23.5) > 5 else (255, 255, 255)
+    d.text((W / 2, 1530), f"EARTH'S TILT: {tilt:4.1f}°", font=font(74), fill=col, stroke_width=8, stroke_fill="black", anchor="mm")
+    img._shake = 18 * (1 - lt / 0.6) if lt < 0.6 else 0
     return img
 
 def scene_cta(T, lt, sc):
-    img = to_img(BG_NIGHT + MILKY * 0.3)
-    draw_stars(img, T, 0.8)
-    k = ease(lt / 1.5)
-    paste_moon(img, W / 2, 760, 0.55, 0.25 + 0.5 * k)
+    img = sky(T, neb=0.8)
+    k = ease(lt / 1.6)
+    y = 1250 - 480 * k
+    fx.paste_center(img, MOON_HALO, W / 2, y, k, 0.6)
+    fx.paste_center(img, MOON.render(rot=0.5 + 0.02 * T), W / 2, y, 0.3 + 0.7 * k, 0.6)
+    img.paste(HILLS, (0, 0), HILLS)
     d = ImageDraw.Draw(img)
-    text_center(d, (W / 2, 380), "PART 2?", font(120), fill=YELLOW, stroke=10)
+    d.text((W / 2, 380), "PART 2?", font=font(130), fill=YELLOW, stroke_width=11, stroke_fill="black", anchor="mm")
     if lt > 1.2:
         bob = 14 * math.sin(lt * 6)
-        text_center(d, (W / 2, 1560), "COMMENT YOUR WHAT IF", font(64), stroke=7)
-        y = 1650 + bob
-        d.polygon([(W / 2 - 40, y), (W / 2 + 40, y), (W / 2, y + 50)], fill=YELLOW)
+        d.text((W / 2, 1560), "COMMENT YOUR WHAT IF", font=font(64), fill="white", stroke_width=7, stroke_fill="black", anchor="mm")
+        yy = 1650 + bob
+        d.polygon([(W / 2 - 40, yy), (W / 2 + 40, yy), (W / 2, yy + 50)], fill=YELLOW)
     return img
 
 SCENE_FN = {"hook": scene_hook, "sec": scene_sec, "hour": scene_hour, "tide": scene_tide,
             "week": scene_week, "year": scene_year, "million": scene_million, "cta": scene_cta}
 
-def frame(T):
-    sc = next(s for s in meta if s["start"] <= T < s["end"]) if T < TOTAL else meta[-1]
-    lt = T - sc["start"]
+# ---------------------------------------------------------------- overlays
+def caption_words():
+    words = []
+    for sc in meta:
+        for s in sc["sents"]:
+            ws = s["text"].split()
+            total = sum(len(w) + 1.5 for w in ws)
+            t = s["start"]; dur = s["end"] - s["start"]
+            for w in ws:
+                L = (len(w) + 1.5) / total * dur
+                words.append([t, t + L, w]); t += L
+    chunks, cur = [], []
+    for w in words:
+        cur.append(w)
+        if len(cur) >= 3 or w[2][-1] in ".?,!":
+            chunks.append(cur); cur = []
+    if cur: chunks.append(cur)
+    return chunks
+CHUNKS = caption_words()
+
+def draw_caption(img, T):
+    cur = None
+    for c in CHUNKS:
+        if c[0][0] <= T < c[-1][1] + 0.1: cur = c
+    if not cur: return
+    k = ease((T - cur[0][0]) / 0.12)
+    size = int(92 * (0.86 + 0.14 * k))
+    f = font(size)
+    d = ImageDraw.Draw(img, "RGBA")
+    sp = d.textlength(" ", font=f)
+    ws = [(w[2].upper(), d.textlength(w[2].upper(), font=f), w) for w in cur]
+    lines = [[]]; lw = 0
+    for item in ws:
+        if lw + item[1] > W - 170 and lines[-1]: lines.append([]); lw = 0
+        lines[-1].append(item); lw += item[1] + sp
+    y0 = 1290 - (len(lines) - 1) * size * 0.6
+    for li, line in enumerate(lines):
+        lw = sum(i[1] for i in line) + sp * (len(line) - 1)
+        x = W / 2 - lw / 2; y = y0 + li * size * 1.18
+        for word, wd, w in line:
+            active = w[0] <= T < w[1] + 0.05
+            key = w[2].lower().strip('"') in KEYWORDS
+            if active:
+                d.rounded_rectangle([x - 14, y - size * 0.62, x + wd + 14, y + size * 0.58], radius=18, fill=(255, 214, 10, 255))
+                d.text((x, y), word, font=f, fill=(15, 15, 20), anchor="lm")
+            else:
+                d.text((x + 4, y + 6), word, font=f, fill=(0, 0, 0, 140), anchor="lm")
+                d.text((x, y), word, font=f, fill=YELLOW if key else (255, 255, 255), stroke_width=10, stroke_fill=(0, 0, 0), anchor="lm")
+            x += wd + sp
+
+def draw_title(img, sc, T):
+    if not sc["title"]: return
+    lt = T - sc["start"]; k = ease(lt / 0.4)
+    d = ImageDraw.Draw(img, "RGBA")
+    red = sc["id"] == "million"
+    f = font(100 if len(sc["title"]) < 16 else 74)
+    tw = d.textlength(sc["title"], font=f)
+    y = 360 - (1 - k) * 90; pad = 40
+    box = [W / 2 - tw / 2 - pad, y - 76, W / 2 + tw / 2 + pad, y + 76]
+    d.rounded_rectangle([box[0] + 6, box[1] + 10, box[2] + 6, box[3] + 10], radius=34, fill=(0, 0, 0, 120))
+    d.rounded_rectangle(box, radius=34, fill=(225, 35, 55, 255) if red else (255, 255, 255, 255))
+    d.text((W / 2, y + 2), sc["title"], font=f, fill="white" if red else (12, 12, 24), anchor="mm")
+
+def draw_progress(img, T):
+    d = ImageDraw.Draw(img, "RGBA")
+    d.rectangle([0, 0, W, 14], fill=(255, 255, 255, 60))
+    d.rectangle([0, 0, int(W * T / TOTAL), 14], fill=YELLOW)
+
+# ---------------------------------------------------------------- frame assembly
+def scene_at(T):
+    for i, s in enumerate(meta):
+        if s["start"] <= T < s["end"]: return i
+    return len(meta) - 1
+
+def base_frame(i, T):
+    sc = meta[i]; lt = T - sc["start"]
     img = SCENE_FN[sc["id"]](T, lt, sc)
-    # punch zoom at scene start
-    if lt < 0.25 and sc["id"] != "hook":
-        z = 1 + 0.08 * (1 - lt / 0.25)
-        w2, h2 = int(W * z), int(H * z)
-        img = img.resize((w2, h2), Image.BILINEAR).crop(((w2 - W) // 2, (h2 - H) // 2, (w2 - W) // 2 + W, (h2 - H) // 2 + H))
-    img = img.convert("RGBA")
+    dur = sc["end"] - sc["start"]
+    z = 1.0 + 0.035 * clamp(lt / dur) + (0.07 * (1 - ease(lt / 0.35)) if sc["id"] != "hook" else 0)
+    sh = getattr(img, "_shake", 0); ch = getattr(img, "_chroma", 0)
+    dx = math.sin(T * 0.4) * 10 + (np.random.default_rng(int(T * 30)).uniform(-sh, sh) if sh else 0)
+    dy = math.cos(T * 0.3) * 8
+    out = fx.camera(img.convert("RGB"), z, dx, dy)
+    out._chroma = ch
+    return out
+
+def frame(n):
+    T = n / FPS
+    i = scene_at(T); sc = meta[i]; lt = T - sc["start"]
+    img = base_frame(i, T)
+    ch = img._chroma
+    if i > 0 and lt < XFADE:
+        prev = base_frame(i - 1, T)
+        img = Image.blend(prev, img, ease(lt / XFADE))
+    arr = fx.bloom(img, threshold=170, radius=22, amount=0.55)
+    if ch: arr = fx.chroma(arr, ch)
+    img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
     draw_title(img, sc, T)
     draw_caption(img, T)
     draw_progress(img, T)
-    img = img.convert("RGB")
-    # flash at scene start
-    if lt < 0.12 and sc["id"] != "hook":
-        a = 1 - lt / 0.12
-        img = Image.blend(img, Image.new("RGB", (W, H), (255, 255, 255)), 0.6 * a)
-    # fade in from black at very start, out at end
-    if T < 0.15:
-        img = Image.blend(Image.new("RGB", (W, H)), img, T / 0.15)
-    return img
+    arr = np.asarray(img, np.float32)
+    if 0 < lt < 0.1 and i > 0:
+        arr = arr + 90 * (1 - lt / 0.1)
+    if T < 0.2: arr = arr * (T / 0.2)
+    return Image.fromarray(fx.finish(arr, n))
 
 def render_scene(i):
     sc = meta[i]
     n0 = round(sc["start"] * FPS); n1 = round(sc["end"] * FPS)
+    os.makedirs("scenes", exist_ok=True)
     tmp = f"scenes/s{i:02d}.tmp.mp4"; out = f"scenes/s{i:02d}.mp4"
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                           "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "19",
                           "-pix_fmt", "yuv420p", tmp], stdin=subprocess.PIPE)
     for n in range(n0, n1):
-        p.stdin.write(frame(n / FPS).tobytes())
+        p.stdin.write(frame(n).tobytes())
     p.stdin.close()
     if p.wait() == 0: os.replace(tmp, out)
 
 if __name__ == "__main__":
     if sys.argv[1] == "test":
         for T in map(float, sys.argv[2:]):
-            frame(T).save(f"test_{T:.1f}.jpg", quality=85)
+            frame(round(T * FPS)).save(f"test_{T:.1f}.jpg", quality=85)
     else:
-        os.makedirs("scenes", exist_ok=True)
-        for i in map(int, sys.argv[2:]):
-            render_scene(i)
+        for i in map(int, sys.argv[2:]): render_scene(i)

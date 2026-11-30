@@ -1,12 +1,30 @@
-# Daily "What if" video pipeline (reference implementation)
+# "What if" video pipeline — v2 visuals (free: numpy + PIL + ffmpeg + kokoro)
 
-Used by the daily scheduled task. Files are the Moon episode; adapt per topic.
+The daily scheduled task uses this. `render.py` is the Moon episode built on the
+reusable effects engine `fx.py`; for a new topic, keep `fx.py` and the overlay/frame code
+in `render.py`, and write new `scene_*` functions.
 
-1. `pip install --break-system-packages kokoro-onnx soundfile`
-   Download voice model into the work dir:
-   - https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx (save as kokoro.onnx)
-   - https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin (save as voices.bin)
-2. `script.py` — SCENES list: hook, timeline cards, CTA. Total voiceover must reach 62-66 s (Creator Rewards needs 60 s+).
-3. `python3 gen_tts.py` → vo.wav + timing.json (voice af_heart — warm female, chosen by the user; speed 1.0)
-4. `render.py` — 1080x1920, 30 fps; write new scene_* drawing functions for each topic. Test: `python3 render.py test <times>`; render: `python3 render.py render 0 2 4 6 & python3 render.py render 1 3 5 7 & wait`
-5. `python3 music.py` → mix.wav (original synth music + VO). Concat scenes, mux audio, loudnorm to -14 LUFS.
+## Look & feel (keep consistent)
+- `fx.Planet("moon"|"earth", R)`: 3D-lit, rotating procedural planets (tilt, clouds,
+  atmosphere, city lights, ocean glints). `fx.halo()` for glow behind them.
+- Sky: `sky()` = gradient + `fx.nebula()` + parallax `fx.Stars`. Add depth layers (hills,
+  horizon haze) in front.
+- Every frame: slow camera drift/zoom (`fx.camera`), bloom (`fx.bloom`), vignette + film
+  grain (`fx.finish`), 0.3 s crossfade + soft flash + punch-zoom between scenes.
+- Captions: word-by-word — active word in a yellow box, keywords in yellow, chunks of ≤3 words
+  at y≈1290 (clear of TikTok UI). Title cards: white pill (red for the scariest beat).
+- IMPORTANT PIL gotcha: draw semi-transparent shapes with `ImageDraw.Draw(img, "RGBA")`
+  on an **RGB** image (blends). On an RGBA image it overwrites pixels instead.
+
+## Steps
+1. `pip install --break-system-packages kokoro-onnx soundfile`; download into work dir:
+   - https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx → kokoro.onnx
+   - https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin → voices.bin
+2. `script.py`: SCENES (hook, timeline cards, CTA).
+3. `python3 gen_tts.py` → vo.wav + timing.json. Voice **af_heart** (warm female, chosen by
+   the user), speed 0.93. Voiceover must total ≥ 60.5 s (plus 2 s end hold → 62–68 s video);
+   if short, add a sentence or a little more gap.
+4. `python3 render.py test <seconds...>` → check key frames; then render scenes in 2
+   parallel processes: `python3 render.py render 0 2 4 6 & python3 render.py render 1 3 5 7 & wait`
+   (~0.5 s/frame; ~8 min).
+5. `python3 music.py` → mix.wav. Concat scenes (`-c copy`), mux audio, loudnorm -14 LUFS.

@@ -1,0 +1,17 @@
+# Research notes (TikTok "what if" / science-simulator videos)
+
+## 2026-11-30
+Sources: socialpilot.co/blog/tiktok-trends (Nov 17 2026), opus.pro/blog/anatomy-of-a-viral-tiktok-2026,
+metricool.com/tiktok-hashtags, virlo.ai/trends/2026-11, plus WebSearch on hooks / TikTok SEO.
+- Trends now: seasonal/holiday (Christmas songs, "how X will look this year"), couple montages. No science
+  trend in top lists, but TikTok's 2026 forecast names "curiosity-driven discovery"; trends peak in 7–10 days.
+  → Lean into seasonal hooks (winter/cold/holidays in Dec) on evergreen science.
+- Hooks: lead with the outcome/stakes in the first 3 s; third-person "expert explainer" narration dominates top clips.
+- Captions: ~80% of viral clips burn in captions, ~79% animate them (we already do).
+- Length: viral median ~41 s, but we stay 62–72 s for Creator Rewards (60 s+) — keep pacing fast, twist at end.
+- Hashtags: Metricool/SocialPilot say 3–5 (1–2 broad + niche); OpusClip data says mixed niche+generic
+  beats niche-only (~2.5x) and #fyp correlates with more views. → use 5–6: #whatif #fyp + 1 broad science + niche.
+- TikTok SEO: put a searchable phrase in the caption (e.g. "what happens to your body in extreme cold").
+- Best times (OpusClip): weekdays 7am / 4pm ET; we post 18:00 ET (fine, keep consistent).
+- Decision: topic "What if you stepped outside at -40° in shorts?" — human-body + winter seasonal, varies
+  from the last two (space). Twist: it's Sunday, no mail.

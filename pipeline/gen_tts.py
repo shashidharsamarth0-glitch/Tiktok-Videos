@@ -3,7 +3,8 @@ Voice "D" chosen by the user: blend of af_heart 50% + af_nicole 50%, natural phr
 studio polish (natural_tts.studio). Keep this voice for every video."""
 import json, numpy as np, soundfile as sf
 import natural_tts as N
-from script import SCENES
+import sys, importlib
+SCENES = importlib.import_module(sys.argv[1] if len(sys.argv) > 1 else "script").SCENES  # e.g. python3 gen_tts.py script_cold
 
 VOICE = N.voice({"af_heart": 0.5, "af_nicole": 0.5})
 SPEED = 1.03

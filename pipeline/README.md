@@ -4,7 +4,9 @@ The daily scheduled task uses this. **Current style = stick-figure "simulator" w
 read STYLE.md first.** `render.py` (black hole episode) is the reference implementation, built on
 `fx.py` (effects) + `stick.py` (stick figures, HUD, serif hook/captions). For a new topic keep
 fx.py/stick.py and the overlay + frame code in render.py; write a new script.py and new scene_*
-functions. Captions are timed from per-phrase timings that gen_tts.py writes into timing.json.
+functions. Episode files: `render_<slug>.py` + `script_<slug>.py` (+ optional `music_<slug>.py`);
+`python3 gen_tts.py script_<slug>` reads that script. Example: render_cold.py (-40° in shorts: winter
+backdrop, aurora, snow, house, mailbox, flip-flops/shorts on the hero, bell music in music_cold.py). Captions are timed from per-phrase timings that gen_tts.py writes into timing.json.
 
 ## Look & feel (keep consistent)
 - `fx.Planet("moon"|"earth", R)`: 3D-lit, rotating procedural planets (tilt, clouds,

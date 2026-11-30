@@ -1,35 +1,31 @@
-# Scene list: (scene_id, card_title, [sentences])
+# Episode: What if you fell into a black hole?  (stick-figure "simulator" style)
+# (scene_id, title, [sentences])  — title unused in this style (HUD replaces title cards).
+# *word* = caption keyword (shown in red); stripped before speaking.
 SCENES = [
     ("hook", None, [
-        "What if the Moon vanished... tonight?",
-        "Stay to the end, because the last one is the scariest.",
+        "What if you fell into a *black hole*... feet first?",
+        "Stay to the end, because the scariest part isn't you. It's your *friend*.",
     ]),
-    ("sec", "1 SECOND LATER", [
-        "At first? Nothing happens.",
-        "Moonlight takes over a second to reach us, so for one more second, you're staring at a Moon that's already gone.",
+    ("letgo", None, [
+        "So, you let go of the ship.",
+        "Your buddy waves goodbye. Honestly? *Rude*.",
+        "You drift toward the dark. Slowly at first... then, not so *slowly*.",
     ]),
-    ("hour", "1 HOUR LATER", [
-        "Then the night goes dark.",
-        "With no moonlight, the stars blaze brighter than you've ever seen them.",
+    ("stretch", None, [
+        "Your feet get pulled *harder* than your head.",
+        "So you start stretching, like a noodle. Scientists actually call this... *spaghettification*. Yes, really.",
     ]),
-    ("tide", "6 HOURS LATER", [
-        "The tides collapse.",
-        "The Sun still pulls on the oceans, but tides shrink to about a third of their size.",
+    ("big", None, [
+        "Okay, but pick a *supermassive* black hole instead,",
+        "and you'd slip past the edge without feeling a thing.",
+        "Of course, there's no way back out. Not even *light* escapes. And light is really, really fast.",
     ]),
-    ("week", "1 WEEK LATER", [
-        "Nature gets confused.",
-        "Corals that spawn by the full moon. Turtles that follow moonlight to the sea. Their clocks just break.",
+    ("friend", None, [
+        "But here's the twist. Your friend never sees you fall in.",
+        "To them, you just slow down, turn *red*, and fade... right at the edge. *Forever*.",
     ]),
-    ("year", "1 YEAR LATER", [
-        "No full moons. No solar eclipses. Ever again.",
-        "Every single night is a moonless night, forever.",
-    ]),
-    ("million", "MILLIONS OF YEARS LATER", [
-        "And here's the scary part.",
-        "The Moon keeps Earth's tilt steady. Without it, scientists think our planet could wobble, and the seasons could swing wildly.",
-    ]),
-    ("cta", None, [
-        "So... which what if should I do next?",
-        "Drop it in the comments, and follow for part two.",
+    ("end", None, [
+        "So your friend is still out there, waiting.",
+        "You were going to be late anyway. What should we fall into next? Tell me in the *comments*.",
     ]),
 ]

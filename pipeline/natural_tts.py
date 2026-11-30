@@ -26,21 +26,27 @@ def phrases(sentence):
     if buf.strip(): out.append((buf.strip(), "end"))
     return [(t, e) for t, e in out if t]
 
-def synth_sentence(text, v, base_speed=0.95, rng=None):
+def synth_sentence(text, v, base_speed=0.95, rng=None, segments=None):
+    """Returns audio. If `segments` (a list) is given, appends (phrase_text, t0, t1) in seconds
+    relative to the sentence start — use these for perfectly timed captions.
+    *asterisks* in text mark caption keywords; they are stripped before speaking."""
     rng = rng or np.random.default_rng(0)
-    k = kok(); chunks = []
+    k = kok(); chunks = []; tpos = 0.0
     ps = phrases(text)
     for i, (t, end) in enumerate(ps):
         sp = base_speed * rng.uniform(0.96, 1.04)
         if len(t.split()) <= 3: sp *= 0.95          # short punchy phrases a bit slower
         if t.endswith("?"): sp *= 0.97
-        a, _ = k.create(t, voice=v, speed=sp, lang="en-us")
+        a, _ = k.create(t.replace("*", ""), voice=v, speed=sp, lang="en-us")
         nz = np.where(np.abs(a) > 0.008)[0]
         if len(nz): a = a[max(0, nz[0] - 240):nz[-1] + 900]
         chunks.append(a)
+        if segments is not None:
+            segments.append((t + ("," if end == "comma" else "..." if end == "pause_long" else ""), tpos, tpos + len(a) / SR))
+        tpos += len(a) / SR
         if i < len(ps) - 1:
             gap = {"comma": rng.uniform(0.12, 0.2), "pause_long": rng.uniform(0.38, 0.5)}.get(end, 0.15)
-            chunks.append(np.zeros(int(gap * SR), np.float32))
+            chunks.append(np.zeros(int(gap * SR), np.float32)); tpos += gap
     return np.concatenate(chunks)
 
 def studio(in_wav, out_wav):

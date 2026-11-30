@@ -29,7 +29,7 @@ while x<meta[-1]["start"]:
     starts+= [x, x+0.28]; x+= 60/72
 pulse=env_at(starts,kick)*0.35
 # tension riser in million scene
-m=meta[6]; s,e=int(m["start"]*SR),int(m["end"]*SR)
+m=meta[-2]; s,e=int(m["start"]*SR),int(m["end"]*SR)
 tt=t[s:e]-m["start"]
 riser=np.sin(2*np.pi*(220+30*tt)*tt)*0.03*np.clip(tt/3,0,1)
 pad[s:e]+=riser
@@ -43,7 +43,7 @@ whoosh=env_at([sc["start"]-0.15 for sc in meta[1:]],wh)
 # boom at start and at "scary part"
 bt=np.arange(int(1.5*SR))/SR
 boom=(np.sin(2*np.pi*(50-20*bt)*bt)+0.4*rng.normal(0,1,len(bt))*np.exp(-bt*25))*np.exp(-bt*3)*0.6
-booms=env_at([0.02, meta[6]["start"]],boom)
+booms=env_at([0.02, meta[-2]["start"]],boom)
 mus=pad+pulse+whoosh+booms
 # VO
 import subprocess

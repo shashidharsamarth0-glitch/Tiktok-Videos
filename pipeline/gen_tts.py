@@ -11,13 +11,16 @@ SR = N.SR
 gap_sent, gap_scene, gap_title = 0.32, 0.7, 0.35
 
 t = 0.0; audio = []; meta = []
-for sid, title, sents in SCENES:
+for scene in SCENES:
+    sid, title, sents = scene[0], scene[1], scene[2]
     sc = {"id": sid, "title": title, "start": t, "sents": []}
     if title:
         audio.append(np.zeros(int(gap_title * SR), np.float32)); t += gap_title
     for s in sents:
-        a = N.synth_sentence(s, VOICE, SPEED, np.random.default_rng(len(s)))
-        sc["sents"].append({"text": s, "start": t, "end": t + len(a) / SR})
+        segs = []
+        a = N.synth_sentence(s, VOICE, SPEED, np.random.default_rng(len(s)), segs)
+        sc["sents"].append({"text": s, "start": t, "end": t + len(a) / SR,
+                            "phrases": [{"text": p, "start": t + a0, "end": t + a1} for p, a0, a1 in segs]})
         audio.append(a); t += len(a) / SR
         audio.append(np.zeros(int(gap_sent * SR), np.float32)); t += gap_sent
     audio.append(np.zeros(int(gap_scene * SR), np.float32)); t += gap_scene

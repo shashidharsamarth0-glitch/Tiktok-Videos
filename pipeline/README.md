@@ -1,8 +1,10 @@
 # "What if" video pipeline — v2 visuals (free: numpy + PIL + ffmpeg + kokoro)
 
-The daily scheduled task uses this. `render.py` is the Moon episode built on the
-reusable effects engine `fx.py`; for a new topic, keep `fx.py` and the overlay/frame code
-in `render.py`, and write new `scene_*` functions.
+The daily scheduled task uses this. **Current style = stick-figure "simulator" what-ifs —
+read STYLE.md first.** `render.py` (black hole episode) is the reference implementation, built on
+`fx.py` (effects) + `stick.py` (stick figures, HUD, serif hook/captions). For a new topic keep
+fx.py/stick.py and the overlay + frame code in render.py; write a new script.py and new scene_*
+functions. Captions are timed from per-phrase timings that gen_tts.py writes into timing.json.
 
 ## Look & feel (keep consistent)
 - `fx.Planet("moon"|"earth", R)`: 3D-lit, rotating procedural planets (tilt, clouds,

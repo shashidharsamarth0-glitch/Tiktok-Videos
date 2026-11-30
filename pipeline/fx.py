@@ -232,7 +232,7 @@ _yy, _xx = np.mgrid[0:H, 0:W].astype(np.float32)
 VIGNETTE = (1 - 0.55 * smoothstep(0.55, 1.25, np.sqrt(((_xx - W / 2) / (W * 0.62)) ** 2 + ((_yy - H / 2) / (H * 0.62)) ** 2)))[..., None]
 del _yy, _xx
 _gr = np.random.default_rng(1)
-GRAIN = [(_gr.normal(0, 7, (H // 2, W // 2))).astype(np.float32) for _ in range(6)]
+GRAIN = [(_gr.normal(0, 4, (H // 2, W // 2))).astype(np.float32) for _ in range(6)]
 
 
 def bloom(img, threshold=150, radius=18, amount=0.7):

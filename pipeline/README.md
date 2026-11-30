@@ -32,4 +32,7 @@ functions. Captions are timed from per-phrase timings that gen_tts.py writes int
 4. `python3 render.py test <seconds...>` → check key frames; then render scenes in 2
    parallel processes: `python3 render.py render 0 2 4 6 & python3 render.py render 1 3 5 7 & wait`
    (~0.5 s/frame; ~8 min).
-5. `python3 music.py` → mix.wav. Concat scenes (`-c copy`), mux audio, loudnorm -14 LUFS.
+5. `python3 music.py` → mix.wav. Concat scenes (`-c copy`) → video.mp4, then the FINAL ENCODE
+   (required — film grain makes raw renders 300 MB+, GitHub rejects files over 100 MB):
+   `ffmpeg -i video.mp4 -i mix.wav -map 0:v -map 1:a -vf hqdn3d=1.2:1.2:4:4 -c:v libx264 -preset medium -crf 21 -maxrate 5M -bufsize 10M -pix_fmt yuv420p -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 44100 -c:a aac -b:a 192k -shortest -movflags +faststart final.mp4`
+   Check final.mp4 is under 45 MB before committing.

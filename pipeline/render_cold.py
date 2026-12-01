@@ -407,7 +407,17 @@ def draw_caption(d, T):
         if p["start"] - 0.05 <= T < p["end"] + 0.25: cur = p
     if not cur: return
     a = clamp((T - cur["start"] + 0.05) / 0.12) * clamp((cur["end"] + 0.25 - T) / 0.12)
-    stick.rich_text(d, cur["text"], W / 2, 1230, 60, stick.SERIF_I, W - 180, alpha=int(255 * a), hl=RED)
+    pop = 1 + 0.14 * (1 - ease((T - cur["start"] + 0.05) / 0.22))  # scale-pop entrance (short-form text rule)
+    stick.rich_text(d, cur["text"], W / 2, 1230, int(60 * pop), stick.SERIF_I, W - 180, alpha=int(255 * a), hl=RED)
+
+KEY_TIMES = [p["start"] for p in PHRASES if "*" in p["text"]]
+def punch(T):
+    """Pattern interrupt: quick 4% camera punch-in on every red-keyword phrase (synced with the SFX pop)."""
+    z = 0.0
+    for t0 in KEY_TIMES:
+        dt = T - t0
+        if 0 <= dt < 0.6: z = max(z, 0.04 * math.exp(-dt * 7) * min(1, dt / 0.04))
+    return z
 
 def draw_hook(d, T):
     if T > 3.6: return
@@ -435,7 +445,7 @@ def base_frame(i, T):
     sc = meta[i]; lt = T - sc["start"]; dur = sc["end"] - sc["start"]
     img = SCENE_FN[sc["id"]](T, lt, sc)
     sn = getattr(img, "_snow", (0, 0)); draw_snow(img, T, *sn)
-    out = fx.camera(img, 1.0 + 0.05 * clamp(lt / dur), math.sin(T * 0.4) * 10, math.cos(T * 0.3) * 8)
+    out = fx.camera(img, 1.0 + 0.05 * clamp(lt / dur) + punch(T), math.sin(T * 0.4) * 10, math.cos(T * 0.3) * 8)
     for k in ("_hud", "_hud2", "_cta"):
         if hasattr(img, k): setattr(out, k, getattr(img, k))
     return out

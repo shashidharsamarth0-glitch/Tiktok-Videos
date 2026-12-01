@@ -23,6 +23,10 @@ out in real time with simple figures, a live counter, calm narration, and a dry,
 - **Captions**: one short phrase at a time, italic serif, keyword in red (mark with *asterisks* in
   script.py; stripped before speaking), soft dark backing band, y≈1230.
 - **CTA** at the end in the same serif style ("What should we ___ *next*?" + "comment below").
+  Comments drive reach: make it easy to answer with two concrete options in the voiceover
+  (e.g. "Lava or a tornado? Tell me in the *comments*.").
+- **Sound design**: synthesized SFX on every beat (sfx.py via mix.py) — whoosh on cuts, pop on keywords,
+  riser → impact on the twist, plus a few comedic beats (boing/tick/sparkle) per episode.
 
 ## Audio
 - Voice "D" (gen_tts.py), conversational script with pauses; original synth music under it.

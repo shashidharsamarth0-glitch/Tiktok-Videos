@@ -49,6 +49,7 @@ bt=np.arange(int(1.5*SR))/SR
 boom=(np.sin(2*np.pi*(50-20*bt)*bt)+0.4*rng.normal(0,1,len(bt))*np.exp(-bt*25))*np.exp(-bt*3)*0.6
 booms=env_at([0.02, meta[-2]["start"]],boom)
 mus=pad+pulse+whoosh+booms
+sf.write("music_bed.wav", (pad+pulse).astype(np.float32), SR)  # music only -> mix.py adds VO + SFX
 # VO
 import subprocess
 vo,sr=sf.read("vo.wav")

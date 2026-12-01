@@ -9,3 +9,5 @@ pipeline/final.mp4
 pipeline/list.txt
 pipeline/timing.json
 pipeline/test_*.jpg
+pipeline/final_*.mp4
+pipeline/qa_sheet.jpg

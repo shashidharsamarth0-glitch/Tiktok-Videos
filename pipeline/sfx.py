@@ -1,0 +1,90 @@
+"""Original synthesized sound effects + auto placement from timing.json (free, numpy only).
+
+Rules adapted from OpenMontage's sound-design / short-form guides (ideas only, no code copied):
+  - whoosh on every scene change, starting ~15 ms BEFORE the cut, 400-500 ms long
+  - soft pop when a caption with a red *keyword* appears (text-pop accent, <200 ms)
+  - riser (1.5-2.5 s) building into the twist, impact on the twist itself
+  - SFX sit between voice and music: ~6 dB under the voice, above the music bed
+Episodes can add their own beats in their script module:
+  SFX = [("mailbox", 1.3, "pop"), ("breath", 7.2, "sparkle")]   # (scene id, seconds into scene, kind)
+and pick the twist scene with TWIST = "mailbox" (default: second-to-last scene).
+"""
+import numpy as np
+
+SR = 44100
+_rng = np.random.default_rng(7)
+
+def _t(d): return np.arange(int(d * SR)) / SR
+
+def _lowpass(x, k):
+    k = max(1, int(k)); return np.convolve(x, np.ones(k) / k, "same")
+
+def whoosh(d=0.45):
+    t = _t(d); n = _rng.normal(0, 1, len(t))
+    # sweep: blend from dark to bright and back (moving-average widths), bell envelope
+    dark, bright = _lowpass(n, 28), _lowpass(n, 4) - _lowpass(n, 40)
+    p = np.sin(np.pi * t / d)
+    sig = dark * (1 - p) + bright * p * 1.6
+    return sig * p ** 2 * 0.5
+
+def pop(f=880):
+    t = _t(0.12)
+    fr = f * (1.6 - 0.6 * np.minimum(t / 0.03, 1))
+    return np.sin(2 * np.pi * np.cumsum(fr) / SR) * np.exp(-t * 38) * 0.55
+
+def tick():
+    t = _t(0.05)
+    return (np.sin(2 * np.pi * 2200 * t) * 0.6 + _rng.normal(0, 0.3, len(t))) * np.exp(-t * 120) * 0.35
+
+def sparkle():
+    out = np.zeros(int(0.7 * SR))
+    for i, f in enumerate([1568, 2093, 2637, 3136]):
+        t = _t(0.45); s = int(i * 0.06 * SR)
+        out[s:s + len(t)] += np.sin(2 * np.pi * f * t) * np.exp(-t * 9) * 0.18
+    return out
+
+def riser(d=2.0):
+    t = _t(d); k = t / d
+    tone = np.sin(2 * np.pi * np.cumsum(180 + 900 * k ** 2) / SR) * 0.25
+    noise = (_lowpass(_rng.normal(0, 1, len(t)), 6) - _lowpass(_rng.normal(0, 1, len(t)), 30)) * 0.5
+    return (tone + noise * k) * k ** 2 * 0.6
+
+def impact():
+    t = _t(0.9)
+    thump = np.sin(2 * np.pi * np.cumsum(90 - 50 * np.minimum(t / 0.25, 1)) / SR) * np.exp(-t * 6)
+    crack = _lowpass(_rng.normal(0, 1, len(t)), 3) * np.exp(-t * 35) * 0.5
+    return (thump + crack) * 0.8
+
+def boing():  # comedic beat
+    t = _t(0.5)
+    fr = 220 + 120 * np.sin(2 * np.pi * 9 * t) * np.exp(-t * 4)
+    return np.sin(2 * np.pi * np.cumsum(fr) / SR) * np.exp(-t * 5) * 0.45
+
+KINDS = {"whoosh": whoosh, "pop": pop, "tick": tick, "sparkle": sparkle, "riser": riser, "impact": impact, "boing": boing}
+GAIN = {"whoosh": 0.55, "pop": 0.32, "tick": 0.25, "sparkle": 0.35, "riser": 0.5, "impact": 0.8, "boing": 0.45}
+
+def events(meta, script_module=None):
+    """Auto SFX timeline from timing.json (+ optional episode extras)."""
+    ev = []
+    for sc in meta[1:]:
+        ev.append((sc["start"] - 0.015 - 0.2, "whoosh"))   # whoosh peak lands on the cut
+    for sc in meta:
+        for s in sc["sents"]:
+            for p in s["phrases"]:
+                if "*" in p["text"]: ev.append((p["start"] + 0.02, "pop"))
+    ids = [sc["id"] for sc in meta]
+    twist = getattr(script_module, "TWIST", None) or (ids[-2] if len(ids) > 2 else ids[-1])
+    tw = meta[ids.index(twist)]["start"]
+    ev.append((tw - 2.0, "riser")); ev.append((tw - 0.01, "impact"))
+    for sid, off, kind in getattr(script_module, "SFX", []):
+        ev.append((meta[ids.index(sid)]["start"] + off, kind))
+    return sorted(ev)
+
+def render(ev, n_samples):
+    out = np.zeros(n_samples)
+    cache = {}
+    for t0, kind in ev:
+        if kind not in cache: cache[kind] = KINDS[kind]()
+        s = cache[kind]; i = int(max(0, t0) * SR); L = min(len(s), n_samples - i)
+        if L > 0: out[i:i + L] += s[:L] * GAIN[kind]
+    return out

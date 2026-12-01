@@ -32,3 +32,9 @@ SCENES = [
         "So... what should we survive next? Tell me in the *comments*.",
     ]),
 ]
+
+TWIST = "mailbox"                      # riser builds into this scene, impact lands on its first frame
+SFX = [("breath", 5.5, "sparkle"),     # hot water -> snow
+       ("walk", 9.7, "boing"),         # phone dies
+       ("frost", 5.3, "pop"),          # the toes' complaint sign
+       ("mailbox", 1.3, "tick")]       # mailbox lid opens

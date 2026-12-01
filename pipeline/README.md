@@ -34,7 +34,22 @@ backdrop, aurora, snow, house, mailbox, flip-flops/shorts on the hero, bell musi
 4. `python3 render.py test <seconds...>` → check key frames; then render scenes in 2
    parallel processes: `python3 render.py render 0 2 4 6 & python3 render.py render 1 3 5 7 & wait`
    (~0.5 s/frame; ~8 min).
-5. `python3 music.py` → mix.wav. Concat scenes (`-c copy`) → video.mp4, then the FINAL ENCODE
+5. Audio: `python3 music_<slug>.py` (or music.py) writes music_bed.wav (music only), then
+   `python3 mix.py script_<slug>` → mix.wav = voice + ducked music bed + synthesized SFX (sfx.py).
+   SFX are placed automatically (whoosh on every cut, pop on every red-keyword caption, riser → impact
+   on the twist scene). Per episode, set `TWIST = "<scene id>"` and add comedic beats in the script
+   module: `SFX = [("scene_id", seconds_into_scene, "pop|tick|sparkle|boing|whoosh|riser|impact")]`.
+6. Concat scenes (`-c copy`) → video.mp4, then the FINAL ENCODE
    (required — film grain makes raw renders 300 MB+, GitHub rejects files over 100 MB):
    `ffmpeg -i video.mp4 -i mix.wav -map 0:v -map 1:a -vf hqdn3d=1.2:1.2:4:4 -c:v libx264 -preset medium -crf 21 -maxrate 5M -bufsize 10M -pix_fmt yuv420p -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 44100 -c:a aac -b:a 192k -shortest -movflags +faststart final.mp4`
-   Check final.mp4 is under 45 MB before committing.
+7. QA GATE (required): `python3 qa.py final.mp4` must print `QA: PASS` (duration 62–72 s, 1080x1920
+   h264 + aac, < 45 MB, -14 LUFS ±1, true peak ≤ -1 dBTP, no black frames, no dead air). Then LOOK at
+   qa_sheet.jpg (red bands = TikTok UI zones: nothing important there). Never post a video that fails.
+
+## Short-form rules (adapted from OpenMontage's short-form + sound-design guides — ideas only)
+- Hook text on screen within 0.5 s, voice from frame 1, movement in frame 1.
+- Something changes every 1–3 s: HUD tick, pose/face change, prop pop, or the keyword punch-zoom
+  (`punch()` in render.py — part of the overlay code you keep; it fires on every *keyword* phrase,
+  synced with the SFX pop). Never hold a static frame > 3 s.
+- Captions pop in (scale 1.14 → 1.0 over 0.22 s). Keep text inside x 0–960, y 108–1600.
+- Music ~19 dB under the voice while speaking (mix.py handles this).

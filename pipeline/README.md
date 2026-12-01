@@ -11,6 +11,11 @@ The daily scheduled task uses this. **Current style (chosen by the user 2026-12-
 The old 2D stick-figure renderers (render.py, render_cold.py, stick.py) are kept as references
 (stick.py still provides fonts/HUD/rich_text used by overlays.py).
 
+## Topic choice: viewer requests come first
+Before researching a topic, open `requests.md` at the repo root. If it has an open request, make the
+oldest one today (still do the trend research for hook/caption/hashtags), credit the viewer in the caption,
+and move it to Done with the date and video file.
+
 ## 3D world-building rules (learned the hard way — follow them)
 - Camera: PerspectiveCamera fov 50 (vertical). Keep characters ~250–450 px tall in wide shots and put
   their feet ABOVE y≈1120 px (captions live at y 1150–1320): place the camera higher than the look-at

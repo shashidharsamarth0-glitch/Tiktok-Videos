@@ -53,3 +53,11 @@ backdrop, aurora, snow, house, mailbox, flip-flops/shorts on the hero, bell musi
   synced with the SFX pop). Never hold a static frame > 3 s.
 - Captions pop in (scale 1.14 → 1.0 over 0.22 s). Keep text inside x 0–960, y 108–1600.
 - Music ~19 dB under the voice while speaking (mix.py handles this).
+
+## Experimental: 3D episodes (free — three.js + headless Chromium software WebGL)
+`render3d.py` + `three3d/scene.js` re-make the -40° episode with low-poly 3D characters (hero: white
+tee, red shorts, flip-flops, glasses; buddy: yellow hoodie + beanie) and reuse the 2D layer from
+render_cold.py (aurora sky, snow, HUD, captions, hook, CTA, props). Setup: `cd three3d && npm install`
+(three@0.160.0). Render like render.py: `python3 render3d.py test 2 10 ...`, then
+`python3 render3d.py render 0 2 4 6 & python3 render3d.py render 1 3 5 & wait` (~0.6 s/frame, ~12 min).
+Not yet used by the daily task — the user is comparing it with the stick-figure style.

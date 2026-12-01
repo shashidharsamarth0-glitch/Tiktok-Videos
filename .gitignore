@@ -11,3 +11,8 @@ pipeline/timing.json
 pipeline/test_*.jpg
 pipeline/final_*.mp4
 pipeline/qa_sheet.jpg
+pipeline/three3d/node_modules/
+pipeline/scenes3d/
+pipeline/video3d.mp4
+pipeline/list3d.txt
+pipeline/test3d_*.jpg

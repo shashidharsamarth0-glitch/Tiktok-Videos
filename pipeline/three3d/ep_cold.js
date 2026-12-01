@@ -1,27 +1,4 @@
-// 3D low-poly world + rigged characters for "What if you stepped outside at -40° in shorts?"
-// Runs in headless Chromium (software WebGL). Python calls window.renderAt(sceneId, lt, T, sents, dur)
-// and gets back screen-space anchors for 2D overlays. Original designs (no copied characters).
-const W = 1080, H = 1920;
-const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-R.setSize(W, H); R.setPixelRatio(1);
-R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
-R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
-R.outputColorSpace = THREE.SRGBColorSpace;
-document.body.appendChild(R.domElement);
-const cam = new THREE.PerspectiveCamera(50, W / H, 0.1, 400);
-
-// deterministic random
-let _s = 12345; const rnd = () => ((_s = (_s * 16807) % 2147483647) / 2147483647);
-const lerp = (a, b, k) => a + (b - a) * k, clamp = (x, a = 0, b = 1) => Math.min(Math.max(x, a), b);
-const ease = x => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
-const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-const mat = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, flatShading: true, roughness: 0.85, metalness: 0 }, o));
-function mk(geo, m, parent, p = [0, 0, 0], r = [0, 0, 0], s = [1, 1, 1], shadow = true) {
-  const o = new THREE.Mesh(geo, m); o.position.set(...p); o.rotation.set(...r); o.scale.set(...s);
-  o.castShadow = shadow; o.receiveShadow = true; parent.add(o); return o;
-}
-const grp = (parent, p = [0, 0, 0]) => { const g = new THREE.Group(); g.position.set(...p); parent.add(g); return g; };
-
+// Episode: What if you stepped outside at -40° in shorts?  (needs core.js loaded first)
 // ------------------------------------------------------------------ scenes / lights
 const ext = new THREE.Scene(), inn = new THREE.Scene();
 ext.fog = new THREE.Fog(0x7d7fb5, 30, 150);
@@ -100,145 +77,16 @@ const mailbox = grp(ext, [36.4, 0, 3.6]); let lid, flag;
   flag = mk(new THREE.BoxGeometry(0.04, 0.42, 0.14), mat(0xe23a3a), mailbox, [0.1, 1.42, 0.27]);
 }
 
-// ------------------------------------------------------------------ characters
-function makeChar(o) {
-  const C = { root: new THREE.Group(), m: {} };
-  const skinM = mat(o.skin), shirtM = mat(o.shirt), hairM = mat(o.hair), legM = o.bareLegs ? skinM : mat(o.pants);
-  C.m.skin = skinM; C.m.hair = hairM; C.skin0 = new THREE.Color(o.skin); C.hair0 = new THREE.Color(o.hair);
-  const hipsY = 0.8; C.hipsY = hipsY;
-  C.legs = []; C.toes = [];
-  const toeM = mat(o.skin, { emissive: 0xff2020, emissiveIntensity: 0 }); C.m.toe = toeM;
-  for (const s of [-1, 1]) {
-    const p = grp(C.root, [s * 0.17, hipsY, 0]); C.legs.push(p);
-    mk(new THREE.CylinderGeometry(0.095, 0.085, 0.78, 7), legM, p, [0, -0.39, 0]);
-    if (o.shorts) mk(new THREE.CylinderGeometry(0.15, 0.14, 0.3, 7), mat(o.shorts), p, [0, -0.12, 0]);
-    if (o.flipflops) {
-      mk(new THREE.BoxGeometry(0.2, 0.04, 0.36), mat(0x3e8ee8), p, [0, -0.8, 0.07]);
-      mk(new THREE.BoxGeometry(0.17, 0.06, 0.2), skinM, p, [0, -0.75, 0.05]);
-      C.toes.push(mk(new THREE.SphereGeometry(0.07, 8, 6), toeM, p, [0, -0.75, 0.18], [0, 0, 0], [1.2, 0.6, 1]));
-    } else mk(new THREE.BoxGeometry(0.2, 0.12, 0.34), mat(0x2a2a33), p, [0, -0.78, 0.06]);
-  }
-  if (o.shorts) mk(new THREE.CylinderGeometry(0.36, 0.33, 0.28, 8), mat(o.shorts), C.root, [0, hipsY - 0.02, 0]);
-  const torso = grp(C.root, [0, hipsY, 0]); C.torso = torso;
-  mk(new THREE.CylinderGeometry(0.33, 0.37, 0.74, 8), shirtM, torso, [0, 0.37, 0]);
-  if (o.scarf) { mk(new THREE.TorusGeometry(0.27, 0.09, 6, 10), mat(o.scarf), torso, [0, 0.74, 0], [Math.PI / 2, 0, 0]);
-    mk(new THREE.BoxGeometry(0.14, 0.4, 0.06), mat(o.scarf), torso, [0.12, 0.5, 0.33], [0, 0, 0.15]); }
-  C.arms = [];
-  for (const s of [-1, 1]) {
-    const p = grp(torso, [s * 0.42, 0.66, 0]); C.arms.push(p);
-    mk(new THREE.CylinderGeometry(0.11, 0.1, 0.3, 7), shirtM, p, [0, -0.13, 0]);
-    mk(new THREE.CylinderGeometry(0.075, 0.07, o.longSleeves ? 0.01 : 0.36, 7), skinM, p, [0, -0.45, 0]);
-    if (o.longSleeves) mk(new THREE.CylinderGeometry(0.1, 0.09, 0.36, 7), shirtM, p, [0, -0.45, 0]);
-    mk(new THREE.IcosahedronGeometry(0.1, 1), skinM, p, [0, -0.68, 0]);
-  }
-  const head = grp(torso, [0, 0.76, 0]); C.head = head;
-  mk(new THREE.IcosahedronGeometry(0.5, 1), skinM, head, [0, 0.42, 0], [0, 0, 0], [1, 0.95, 0.92]);
-  const nose = mk(new THREE.IcosahedronGeometry(0.075, 0), skinM.clone(), head, [0, 0.36, 0.48]); C.nose = nose; C.nose0 = new THREE.Color(o.skin);
-  C.icicles = [];
-  for (let i = 0; i < 4; i++) { const ic = mk(new THREE.ConeGeometry(0.018, 0.11, 4), mat(0xd8f2ff, { emissive: 0x88c8ff, emissiveIntensity: 0.4 }), head, [-0.045 + i * 0.03, 0.27, 0.49], [Math.PI, 0, 0]); ic.visible = false; C.icicles.push(ic); }
-  // eyes / pupils / brows
-  C.pupils = []; C.brows = [];
-  const eyeW = mat(0xffffff, { roughness: 0.3, flatShading: false }), eyeK = mat(0x111118, { roughness: 0.2, flatShading: false });
-  for (const s of [-1, 1]) {
-    mk(new THREE.SphereGeometry(0.135, 16, 12), eyeW, head, [s * 0.17, 0.5, 0.37], [0, 0, 0], [1, 1.12, 0.7], false);
-    C.pupils.push(mk(new THREE.SphereGeometry(0.06, 12, 10), eyeK, head, [s * 0.17, 0.5, 0.465], [0, 0, 0], [1, 1, 0.6], false));
-    C.brows.push(mk(new THREE.BoxGeometry(0.17, 0.035, 0.04), hairM, head, [s * 0.17, 0.7, 0.42]));
-  }
-  if (o.glasses) {
-    const gm = mat(0x1d1d24, { flatShading: false });
-    C.m.lens = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.08, roughness: 0.1 });
-    for (const s of [-1, 1]) { mk(new THREE.TorusGeometry(0.155, 0.02, 6, 18), gm, head, [s * 0.17, 0.5, 0.48], [0, 0, 0], [1, 1, 1], false);
-      mk(new THREE.CircleGeometry(0.15, 18), C.m.lens, head, [s * 0.17, 0.5, 0.485], [0, 0, 0], [1, 1, 1], false); }
-    mk(new THREE.BoxGeometry(0.06, 0.02, 0.02), gm, head, [0, 0.52, 0.49]);
-  }
-  // mouth shapes
-  const mk0 = mat(0x2a0f12, { flatShading: false }); C.mouth = {};
-  C.mouth.o = mk(new THREE.SphereGeometry(0.1, 14, 10), mk0, head, [0, 0.2, 0.43], [0, 0, 0], [1, 1.15, 0.45], false);
-  C.mouth.smile = mk(new THREE.TorusGeometry(0.11, 0.026, 6, 14, Math.PI), mk0, head, [0, 0.25, 0.45], [0, 0, Math.PI], [1, 1, 1], false);
-  C.mouth.sad = mk(new THREE.TorusGeometry(0.1, 0.024, 6, 14, Math.PI), mk0, head, [0, 0.16, 0.45], [0, 0, 0], [1, 1, 1], false);
-  C.mouth.flat = mk(new THREE.BoxGeometry(0.18, 0.028, 0.03), mk0, head, [0, 0.21, 0.45], [0, 0, 0], [1, 1, 1], false);
-  // cheeks
-  for (const s of [-1, 1]) mk(new THREE.CircleGeometry(0.07, 12), new THREE.MeshBasicMaterial({ color: 0xff8a8a, transparent: true, opacity: 0.45 }), head, [s * 0.3, 0.32, 0.405], [0, s * 0.5, 0], [1, 0.7, 1], false);
-  // hair / hat
-  if (o.tuft) {
-    mk(new THREE.IcosahedronGeometry(0.5, 1), hairM, head, [0, 0.62, -0.06], [0.2, 0, 0], [1.03, 0.55, 0.98]);
-    for (let i = 0; i < 3; i++) mk(new THREE.IcosahedronGeometry(0.16, 0), hairM, head, [-0.14 + i * 0.14, 0.86, 0.22], [rnd(), rnd(), rnd()], [1, 0.8, 1]);
-  }
-  if (o.beanie) {
-    mk(new THREE.SphereGeometry(0.52, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(o.beanie), head, [0, 0.58, -0.02], [0, 0, 0], [1, 0.9, 1]);
-    mk(new THREE.CylinderGeometry(0.53, 0.53, 0.14, 14), mat(o.beanieBand), head, [0, 0.6, -0.02]);
-    mk(new THREE.IcosahedronGeometry(0.13, 1), mat(o.beanieBand), head, [0, 1.07, -0.02]);
-  }
-  if (o.mug) { C.mug = grp(C.arms[1], [0, -0.72, 0.12]);
-    mk(new THREE.CylinderGeometry(0.11, 0.1, 0.22, 12), mat(0xf0ece4, { flatShading: false }), C.mug, [0, 0.05, 0]);
-    mk(new THREE.CylinderGeometry(0.095, 0.095, 0.01, 12), mat(0x6b3a22), C.mug, [0, 0.15, 0]); C.mug.visible = false; }
-  return C;
-}
-function face(C, f, T) {
-  for (const k in C.mouth) C.mouth[k].visible = false;
-  const m = { happy: "smile", smug: "smile", shock: "o", scared: "o", sad: "sad", neutral: "flat" }[f] || "flat";
-  C.mouth[m].visible = true;
-  C.mouth.o.scale.set(f === "scared" ? 0.7 : 1, f === "scared" ? 0.8 : 1.15 + 0.08 * Math.sin(T * 9), 0.45);
-  C.mouth.smile.scale.set(f === "smug" ? 0.75 : 1, f === "smug" ? 0.6 : 1, 1); C.mouth.smile.position.x = f === "smug" ? 0.05 : 0;
-  const br = { happy: [0.72, 0], smug: [0.7, -0.25], shock: [0.79, 0], scared: [0.74, 0.35], sad: [0.69, 0.3], neutral: [0.7, 0] }[f] || [0.7, 0];
-  C.brows.forEach((b, i) => { const s = i ? 1 : -1; b.position.y = br[0]; b.rotation.z = f === "smug" ? (i ? -0.25 : 0.05) : -s * br[1]; });
-  const big = f === "shock" ? 1.2 : f === "scared" ? 0.85 : 1;
-  C.pupils.forEach(p => p.scale.set(big, big, 0.6));
-}
-function look(C, x, y) { C.pupils.forEach((p, i) => { p.position.x = (i ? 1 : -1) * 0.17 + x * 0.05; p.position.y = 0.5 + y * 0.05; }); }
-function pose(C, name, t, opt = {}) {
-  const A = C.arms, L = C.legs; let bob = 0;
-  A.forEach(a => a.rotation.set(0, 0, 0)); L.forEach(l => l.rotation.set(0, 0, 0)); C.torso.rotation.set(0, 0, 0); C.head.rotation.set(0, 0, 0);
-  const out = (i, z) => (A[i].rotation.z = (i ? 1 : -1) * z);
-  if (name === "stand") { out(0, 0.12); out(1, 0.12); C.head.rotation.z = 0.04 * Math.sin(t * 1.3); }
-  if (name === "walk" || name === "trudge") {
-    const sp = name === "walk" ? 7 : 4.5, a = name === "walk" ? 0.55 : 0.35, s = Math.sin(t * sp);
-    L[0].rotation.x = s * a; L[1].rotation.x = -s * a; A[0].rotation.x = -s * a * 0.8; A[1].rotation.x = s * a * 0.8;
-    out(0, 0.1); out(1, 0.1); bob = Math.abs(Math.cos(t * sp)) * 0.05;
-    if (name === "trudge") { C.torso.rotation.x = 0.3; C.head.rotation.x = -0.25; }
-  }
-  if (name === "hug") { // arms wrapped around body, shivering
-    A[0].rotation.set(-1.25, 0, 0.75); A[1].rotation.set(-1.25, 0, -0.75); C.torso.rotation.x = 0.08;
-    const s = Math.sin(t * 7); L[0].rotation.x = s * 0.35; L[1].rotation.x = -s * 0.35; bob = Math.abs(Math.cos(t * 7)) * 0.04;
-  }
-  if (name === "hugstill") { A[0].rotation.set(-1.25, 0, 0.75); A[1].rotation.set(-1.25, 0, -0.75); C.torso.rotation.x = 0.08; }
-  if (name === "wave") { out(0, 0.12); A[1].rotation.z = 2.5 + 0.35 * Math.sin(t * 9); }
-  if (name === "point") { out(0, 0.15); A[1].rotation.x = -1.45; A[1].rotation.z = 0.1; }
-  if (name === "shrug") { A[0].rotation.set(-0.5, 0, -0.95); A[1].rotation.set(-0.5, 0, 0.95); C.head.rotation.z = 0.18; }
-  if (name === "throw") { const k = opt.k || 0; A[1].rotation.x = lerp(0.6, -2.3, ease(k)); out(0, 0.15); }
-  if (name === "mug") { out(0, 0.12); A[1].rotation.x = -1.25; A[1].rotation.z = 0.25; }
-  if (name === "sit") { L[0].rotation.x = -1.5; L[1].rotation.x = -1.5; L[0].rotation.z = 0.15; L[1].rotation.z = -0.15; bob = -0.72;
-    A[0].rotation.set(-1.0, 0, 0.6); A[1].rotation.set(-1.0, 0, -0.6); }
-  C.root.position.y = (opt.y || 0) + bob;
-  if (opt.shiver) { C.torso.rotation.z = Math.sin(t * 61) * 0.035 * opt.shiver; C.head.rotation.y = Math.sin(t * 47) * 0.04 * opt.shiver; }
-}
-function frost(C, k) { // skin goes blue-ish, hair/brows frost white, nose red
-  C.m.skin.color.copy(C.skin0).lerp(new THREE.Color(0x9cc4ff), k * 0.55);
-  C.m.hair.color.copy(C.hair0).lerp(new THREE.Color(0xf4f8ff), k * 0.6);
-  C.nose.material.color.copy(C.nose0).lerp(new THREE.Color(0xff5a5a), Math.min(1, k * 1.4));
-}
 
-const hero = makeChar({ skin: 0xf0c3a0, shirt: 0xf6f6f2, hair: 0xd8692a, shorts: 0xe23b3b, bareLegs: true, flipflops: true, glasses: true, tuft: true });
-const buddy = makeChar({ skin: 0xc98d68, shirt: 0xf2c230, hair: 0x2b1d18, pants: 0x3b4a6b, longSleeves: true, beanie: 0xf2c230, beanieBand: 0x3b6fd8, scarf: 0x3b6fd8, mug: true });
+// ------------------------------------------------------------------ cast + fx
+const hero = makeChar(HERO_LOOK);
+const buddy = makeChar(BUDDY_LOOK);
 ext.add(hero.root); ext.add(buddy.root);
-
-// breath puffs + hot water particles
-const puffM = [], puffs = [];
-for (let i = 0; i < 4; i++) { const m = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0, roughness: 1, depthWrite: false }); puffM.push(m);
-  const g = new THREE.Group(); for (let j = 0; j < 3; j++) { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(0.12, 1), m); s.position.set(j * 0.09 - 0.09, (j % 2) * 0.05, 0); g.add(s); } ext.add(g); puffs.push(g); }
+makePuffs(ext);
 const drops = []; const dropM = mat(0x6fb8ff, { emissive: 0x2a6ab0, emissiveIntensity: 0.5 });
 const flakeM = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, roughness: 1, depthWrite: false, emissive: 0x8899cc, emissiveIntensity: 0.3 });
 for (let i = 0; i < 70; i++) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.05, 0), dropM); ext.add(m);
   drops.push({ m, vx: 1.2 + rnd() * 2.6, vy: 3.2 + rnd() * 2.6, vz: (rnd() - 0.5) * 1.6, jx: rnd() - 0.5, jy: rnd() - 0.5, jz: rnd() - 0.5, r: 0.4 + rnd() }); }
-
-function breath(C, t, strength = 1, period = 1.8) {
-  const mp = new THREE.Vector3(); C.mouth.o.getWorldPosition(mp);
-  const fw = new THREE.Vector3(0, 0, 1).applyQuaternion(C.head.getWorldQuaternion(new THREE.Quaternion()));
-  puffs.forEach((g, i) => { const p = ((t / period) + i / puffs.length) % 1;
-    const on = p < 0.75 && strength > 0; puffM[i].opacity = on ? 0.55 * strength * (1 - p / 0.75) : 0;
-    const side = new THREE.Vector3(1, 0.25, 0).add(fw.clone().multiplyScalar(0.5)).normalize();
-    g.position.copy(mp).addScaledVector(fw, 0.12).addScaledVector(side, 0.12 + p * 0.8); g.position.y += p * 0.3; g.scale.setScalar(0.35 + p * 1.6); g.lookAt(cam.position); });
-}
 function water(t0) { // t0 = seconds since the throw
   const o = new THREE.Vector3(-4.2, 2.3, 2.7);
   drops.forEach(d => { if (t0 < 0) { d.m.visible = false; return; } d.m.visible = true;
@@ -275,19 +123,16 @@ let fireLight, heroIn, buddyIn, fireM;
   const key = new THREE.DirectionalLight(0xffd9b0, 1.2); key.position.set(4, 8, 6); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); inn.add(key);
   // rug
   mk(new THREE.CylinderGeometry(1.8, 1.8, 0.02, 20), mat(0x9a2f35), inn, [-0.4, 0.01, 1.2], [0, 0, 0], [1.3, 1, 0.8], false);
-  heroIn = makeChar({ skin: 0xf0c3a0, shirt: 0xf6f6f2, hair: 0xd8692a, shorts: 0xe23b3b, bareLegs: true, flipflops: true, glasses: true, tuft: true });
-  buddyIn = makeChar({ skin: 0xc98d68, shirt: 0xf2c230, hair: 0x2b1d18, pants: 0x3b4a6b, longSleeves: true, beanie: 0xf2c230, beanieBand: 0x3b6fd8, scarf: 0x3b6fd8, mug: true });
+  heroIn = makeChar(HERO_LOOK);
+  buddyIn = makeChar(BUDDY_LOOK);
   inn.add(heroIn.root); inn.add(buddyIn.root);
   heroIn.blanket = mk(new THREE.ConeGeometry(0.9, 1.5, 9, 1, true), mat(0x3d6fc4, { side: THREE.DoubleSide }), heroIn.root, [0, 0.55, 0.05]);
   // steam
   heroIn.steam = [];
 }
 
-// ------------------------------------------------------------------ helpers
-function camAt(p, l) { cam.position.set(...p); cam.lookAt(...l); }
-function proj(v) { const q = v.clone().project(cam); return [(q.x + 1) / 2 * W, (1 - q.y) / 2 * H]; }
-function wp(o) { return o.getWorldPosition(new THREE.Vector3()); }
-function anchors(C) { const f = wp(C.toes[0] || C.legs[0]), h = wp(C.head); h.y += 0.45; return { head: proj(h), foot: proj(f), root: proj(wp(C.root)) }; }
+
+// ------------------------------------------------------------------ episode helpers
 function setHero(x, z, ry) { hero.root.position.set(x, 0, z); hero.root.rotation.set(0, ry, 0); }
 function setBuddyWindow(f, T, p = "stand", k = 0) { buddy.root.position.set(-4.6, 0, 1.5); buddy.root.rotation.set(0, 0.25, 0); pose(buddy, p, T, { y: 0, k }); face(buddy, f, T); look(buddy, 0.6, -0.2); buddy.mug.visible = false; }
 function heroFrost(k) { frost(hero, k); hero.icicles.forEach(i => (i.visible = k > 0.12)); hero.m.toe.emissiveIntensity = 0; }
@@ -367,11 +212,10 @@ const SCENES = {
   },
 };
 
-window.renderAt = (id, lt, T, sents, dur) => {
-  const a = SCENES[id](lt, T, sents, dur);
-  const scene = id === "end" ? inn : ext;
-  moon.target.position.set(cam.position.x, 0, 0); moon.position.set(cam.position.x - 14, 22, 16);
-  R.render(scene, cam);
-  a.interior = id === "end"; return a;
+window.EP = {
+  scenes: SCENES,
+  sceneFor: id => (id === "end" ? inn : ext),
+  interior: id => id === "end",
+  beforeRender: () => { moon.target.position.set(cam.position.x, 0, 0); moon.position.set(cam.position.x - 14, 22, 16); },
 };
 window.ready = true;

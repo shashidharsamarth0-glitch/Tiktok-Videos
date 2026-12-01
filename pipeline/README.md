@@ -1,24 +1,34 @@
-# "What if" video pipeline — v2 visuals (free: numpy + PIL + ffmpeg + kokoro)
+# "What if" video pipeline — 3D low-poly (free: three.js + headless Chromium + PIL + ffmpeg + kokoro)
 
-The daily scheduled task uses this. **Current style = stick-figure "simulator" what-ifs —
-read STYLE.md first.** `render.py` (black hole episode) is the reference implementation, built on
-`fx.py` (effects) + `stick.py` (stick figures, HUD, serif hook/captions). For a new topic keep
-fx.py/stick.py and the overlay + frame code in render.py; write a new script.py and new scene_*
-functions. Episode files: `render_<slug>.py` + `script_<slug>.py` (+ optional `music_<slug>.py`);
-`python3 gen_tts.py script_<slug>` reads that script. Example: render_cold.py (-40° in shorts: winter
-backdrop, aurora, snow, house, mailbox, flip-flops/shorts on the hero, bell music in music_cold.py). Captions are timed from per-phrase timings that gen_tts.py writes into timing.json.
+The daily scheduled task uses this. **Current style (chosen by the user 2026-12-01) = 3D low-poly
+"simulator" what-ifs — read STYLE.md first.** Reference episode: the -40° one:
+`three3d/core.js` (reusable: renderer, recurring cast, poses/faces, helpers) +
+`three3d/ep_cold.js` (that episode's sets + per-scene choreography/cameras) +
+`ep3d_cold.py` (its hook/CTA text, sky/snow, HUD values and 2D props) + `script_cold.py`.
+`render3d.py` is generic; `overlays.py` is the shared 2D channel layer (hook, HUD, captions, CTA, punch-zoom).
+**For a new topic:** keep core.js / render3d.py / overlays.py; write `script_<slug>.py`,
+`three3d/ep_<slug>.js` (new set + SCENES with one function per script scene id) and `ep3d_<slug>.py`.
+The old 2D stick-figure renderers (render.py, render_cold.py, stick.py) are kept as references
+(stick.py still provides fonts/HUD/rich_text used by overlays.py).
 
-## Look & feel (keep consistent)
-- `fx.Planet("moon"|"earth", R)`: 3D-lit, rotating procedural planets (tilt, clouds,
-  atmosphere, city lights, ocean glints). `fx.halo()` for glow behind them.
-- Sky: `sky()` = gradient + `fx.nebula()` + parallax `fx.Stars`. Add depth layers (hills,
-  horizon haze) in front.
-- Every frame: slow camera drift/zoom (`fx.camera`), bloom (`fx.bloom`), vignette + film
-  grain (`fx.finish`), 0.3 s crossfade + soft flash + punch-zoom between scenes.
-- Captions: word-by-word — active word in a yellow box, keywords in yellow, chunks of ≤3 words
-  at y≈1290 (clear of TikTok UI). Title cards: white pill (red for the scariest beat).
-- IMPORTANT PIL gotcha: draw semi-transparent shapes with `ImageDraw.Draw(img, "RGBA")`
-  on an **RGB** image (blends). On an RGBA image it overwrites pixels instead.
+## 3D world-building rules (learned the hard way — follow them)
+- Camera: PerspectiveCamera fov 50 (vertical). Keep characters ~250–450 px tall in wide shots and put
+  their feet ABOVE y≈1120 px (captions live at y 1150–1320): place the camera higher than the look-at
+  target (e.g. cam y 2.6–3.3, look y 1.1–1.3). Close-ups for big reactions (face ~40% of the width).
+- Show faces: when a character walks sideways, rotate them ~20–30° toward the camera and put the camera
+  3/4 in front (camera x ahead of the walker). A pure side view reads as the back of the head.
+- Nothing floats: characters stand on y=0 (or on a real floor/ledge). Someone "in a window" stands
+  INSIDE a recess behind a wall that has a real opening (see the house in ep_cold.js), never in front of it.
+- Every scene function sets ALL shared state it depends on (door/lid angles, visibility of FX) because
+  crossfades render the previous scene in the same frame.
+- Keep important things inside x 0–960 and away from the caption band; check every test frame.
+- Big text/UI props (thermometers, phones, calendars, signs) are drawn in 2D in ep3d_<slug>.py, anchored
+  to screen positions the JS returns (anchors(): head/foot/root; add your own, e.g. mailbox).
+- Recurring cast in core.js: HERO_LOOK (ginger hair, round glasses, white tee, red shorts, flip-flops)
+  and BUDDY_LOOK (yellow hoodie, blue scarf, beanie, mug). Change outfits per topic with
+  `makeChar(Object.assign({}, HERO_LOOK, {...}))` but keep faces/hair/glasses so viewers recognise them.
+  Poses: stand walk trudge hug hugstill wave point shrug throw mug sit; faces: happy smug shock scared sad neutral;
+  `frost(C,k)`, `breath(C,T)`, `look(C,x,y)`. Add new poses to core.js (they are reusable).
 
 ## Steps
 1. `pip install --break-system-packages kokoro-onnx soundfile`; download into work dir:
@@ -31,15 +41,18 @@ backdrop, aurora, snow, house, mailbox, flip-flops/shorts on the hero, bell musi
    video); if short add a line, if long trim a line.
    Write scripts conversationally so the voice sounds human: contractions, short sentences,
    commas and "..." where a person would pause, the odd natural aside ("and honestly?").
-4. `python3 render.py test <seconds...>` → check key frames; then render scenes in 2
-   parallel processes: `python3 render.py render 0 2 4 6 & python3 render.py render 1 3 5 7 & wait`
-   (~0.5 s/frame; ~8 min).
+4. 3D setup once per session: `cd three3d && npm install && cd ..` (three@0.160.0; Playwright/Chromium
+   are preinstalled). `python3 render3d.py <slug> test <seconds...>` → LOOK at test3d_*.jpg for every
+   scene (framing, faces visible, nothing floating, nothing under captions); fix and re-test. Then render
+   in 2 parallel processes: `python3 render3d.py <slug> render 0 2 4 6 & python3 render3d.py <slug> render 1 3 5 & wait`
+   (~0.6 s/frame, ~12 min; run it in the background and poll if a command time limit applies).
+   Scenes land in scenes3d/; concat those in step 6.
 5. Audio: `python3 music_<slug>.py` (or music.py) writes music_bed.wav (music only), then
    `python3 mix.py script_<slug>` → mix.wav = voice + ducked music bed + synthesized SFX (sfx.py).
    SFX are placed automatically (whoosh on every cut, pop on every red-keyword caption, riser → impact
    on the twist scene). Per episode, set `TWIST = "<scene id>"` and add comedic beats in the script
    module: `SFX = [("scene_id", seconds_into_scene, "pop|tick|sparkle|boing|whoosh|riser|impact")]`.
-6. Concat scenes (`-c copy`) → video.mp4, then the FINAL ENCODE
+6. Concat scenes3d/s*.mp4 (`-c copy`) → video.mp4, then the FINAL ENCODE
    (required — film grain makes raw renders 300 MB+, GitHub rejects files over 100 MB):
    `ffmpeg -i video.mp4 -i mix.wav -map 0:v -map 1:a -vf hqdn3d=1.2:1.2:4:4 -c:v libx264 -preset medium -crf 21 -maxrate 5M -bufsize 10M -pix_fmt yuv420p -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 44100 -c:a aac -b:a 192k -shortest -movflags +faststart final.mp4`
 7. QA GATE (required): `python3 qa.py final.mp4` must print `QA: PASS` (duration 62–72 s, 1080x1920
@@ -49,15 +62,7 @@ backdrop, aurora, snow, house, mailbox, flip-flops/shorts on the hero, bell musi
 ## Short-form rules (adapted from OpenMontage's short-form + sound-design guides — ideas only)
 - Hook text on screen within 0.5 s, voice from frame 1, movement in frame 1.
 - Something changes every 1–3 s: HUD tick, pose/face change, prop pop, or the keyword punch-zoom
-  (`punch()` in render.py — part of the overlay code you keep; it fires on every *keyword* phrase,
+  (`punch()` in overlays.py; it fires on every *keyword* phrase,
   synced with the SFX pop). Never hold a static frame > 3 s.
 - Captions pop in (scale 1.14 → 1.0 over 0.22 s). Keep text inside x 0–960, y 108–1600.
 - Music ~19 dB under the voice while speaking (mix.py handles this).
-
-## Experimental: 3D episodes (free — three.js + headless Chromium software WebGL)
-`render3d.py` + `three3d/scene.js` re-make the -40° episode with low-poly 3D characters (hero: white
-tee, red shorts, flip-flops, glasses; buddy: yellow hoodie + beanie) and reuse the 2D layer from
-render_cold.py (aurora sky, snow, HUD, captions, hook, CTA, props). Setup: `cd three3d && npm install`
-(three@0.160.0). Render like render.py: `python3 render3d.py test 2 10 ...`, then
-`python3 render3d.py render 0 2 4 6 & python3 render3d.py render 1 3 5 & wait` (~0.6 s/frame, ~12 min).
-Not yet used by the daily task — the user is comparing it with the stick-figure style.

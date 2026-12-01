@@ -58,7 +58,12 @@ const house = grp(ext, [-3.2, 0, -0.4]);
 let door, doorLight, windowGlow;
 {
   const wall = mat(0x8a4b3c), trim = mat(0x2b2028), roofM = mat(0x4b3640), snowM = mat(0xf4f7ff);
-  mk(new THREE.BoxGeometry(6.4, 3.4, 5), wall, house, [0, 1.7, 0]);
+  // main body + a front wall with a real window opening (buddy stands inside, on the floor)
+  mk(new THREE.BoxGeometry(6.4, 3.4, 3.8), wall, house, [0, 1.7, -0.6]);
+  mk(new THREE.BoxGeometry(0.9, 3.4, 1.2), wall, house, [-2.75, 1.7, 1.9]);
+  mk(new THREE.BoxGeometry(3.7, 3.4, 1.2), wall, house, [1.35, 1.7, 1.9]);
+  mk(new THREE.BoxGeometry(1.8, 1.2, 1.2), wall, house, [-1.4, 0.6, 1.9]);
+  mk(new THREE.BoxGeometry(1.8, 0.8, 1.2), wall, house, [-1.4, 3.0, 1.9]);
   const roof = mk(new THREE.CylinderGeometry(3.0, 3.0, 5.6, 3), roofM, house, [0, 4.25, 0], [Math.PI / 2, 0, Math.PI / 2], [1, 1.25, 1]);
   mk(new THREE.CylinderGeometry(3.05, 3.05, 5.7, 3), snowM, house, [0, 4.45, 0], [Math.PI / 2, 0, Math.PI / 2], [0.8, 1.27, 0.5]);
   mk(new THREE.BoxGeometry(0.7, 1.6, 0.7), mat(0x5a4040), house, [1.8, 4.9, -0.8]);           // chimney
@@ -69,11 +74,11 @@ let door, doorLight, windowGlow;
   mk(new THREE.SphereGeometry(0.06, 8, 6), mat(0xd8b04a, { metalness: 0.6, roughness: 0.4 }), hinge, [1.0, 1.1, 0.06]);
   doorLight = new THREE.PointLight(0xffa850, 18, 9, 2); doorLight.position.set(1.9, 1.3, 3.2); house.add(doorLight);
   // window
-  windowGlow = mk(new THREE.PlaneGeometry(1.8, 1.4), new THREE.MeshBasicMaterial({ color: 0xffc070 }), house, [-1.4, 1.9, 2.51], [0, 0, 0], [1, 1, 1], false);
-  for (const [w, h, x, y] of [[2.0, 0.12, -1.4, 2.66], [2.0, 0.12, -1.4, 1.14], [0.12, 1.6, -2.36, 1.9], [0.12, 1.6, -0.44, 1.9], [0.08, 1.5, -1.4, 1.9]])
+  windowGlow = mk(new THREE.PlaneGeometry(1.8, 1.4), new THREE.MeshBasicMaterial({ color: 0xffc070 }), house, [-1.4, 1.9, 1.31], [0, 0, 0], [1, 1, 1], false);
+  for (const [w, h, x, y] of [[2.0, 0.12, -1.4, 2.66], [2.0, 0.12, -1.4, 1.14], [0.12, 1.6, -2.36, 1.9], [0.12, 1.6, -0.44, 1.9]])
     mk(new THREE.BoxGeometry(w, h, 0.12), trim, house, [x, y, 2.6]);
   mk(new THREE.BoxGeometry(2.2, 0.12, 0.4), snowM, house, [-1.4, 2.75, 2.65]);
-  const wl = new THREE.PointLight(0xffb060, 10, 7, 2); wl.position.set(-1.4, 1.9, 3.4); house.add(wl);
+  const wl = new THREE.PointLight(0xffb060, 10, 7, 2); wl.position.set(-1.4, 2.0, 2.2); house.add(wl);
   // porch step + porch lamp
   mk(new THREE.BoxGeometry(2.0, 0.22, 1.2), mat(0x6e5a58), house, [1.9, 0.11, 3.1]);
   // wall thermometer
@@ -284,7 +289,7 @@ function proj(v) { const q = v.clone().project(cam); return [(q.x + 1) / 2 * W, 
 function wp(o) { return o.getWorldPosition(new THREE.Vector3()); }
 function anchors(C) { const f = wp(C.toes[0] || C.legs[0]), h = wp(C.head); h.y += 0.45; return { head: proj(h), foot: proj(f), root: proj(wp(C.root)) }; }
 function setHero(x, z, ry) { hero.root.position.set(x, 0, z); hero.root.rotation.set(0, ry, 0); }
-function setBuddyWindow(f, T, p = "stand", k = 0) { buddy.root.position.set(-4.6, 0.45, 2.3); buddy.root.rotation.set(0, 0.25, 0); pose(buddy, p, T, { y: 0.45, k }); face(buddy, f, T); look(buddy, 0.6, -0.2); buddy.mug.visible = false; }
+function setBuddyWindow(f, T, p = "stand", k = 0) { buddy.root.position.set(-4.6, 0, 1.5); buddy.root.rotation.set(0, 0.25, 0); pose(buddy, p, T, { y: 0, k }); face(buddy, f, T); look(buddy, 0.6, -0.2); buddy.mug.visible = false; }
 function heroFrost(k) { frost(hero, k); hero.icicles.forEach(i => (i.visible = k > 0.12)); hero.m.toe.emissiveIntensity = 0; }
 
 // ------------------------------------------------------------------ choreography
@@ -296,28 +301,28 @@ const SCENES = {
     if (lt >= t2) hero.root.rotation.y = 0.9;
     setBuddyWindow(lt > 1.5 ? "shock" : "happy", T);
     breath(hero, T, 0.7);
-    const k = ease(lt / dur); camAt([lerp(-0.8, -1.2, k), lerp(3.3, 3.0, k), lerp(14.5, 13.0, k)], [-1.8, 1.15, 2.0]);
+    const k = ease(lt / dur); camAt([lerp(-1.6, -1.9, k), lerp(3.3, 3.0, k), lerp(14.5, 13.0, k)], [-2.5, 1.15, 2.0]);
     return anchors(hero);
   },
   door(lt, T, s, dur) {
     door.rotation.y = -1.9; lid.rotation.z = 0; hideFX(); const t2 = s[1];
-    const k = clamp((lt - t2) / 3.4), x = lerp(-0.6, 3.2, ease(k)), walking = lt > t2 && k < 1;
+    const k = clamp((lt - t2) / 3.4), x = lerp(-0.6, 2.6, ease(k)), walking = lt > t2 && k < 1;
     setHero(x, lerp(3.7, 3.9, k), walking ? Math.PI / 2 : (lt > t2 ? 0.6 : 0.1));
     pose(hero, walking ? "walk" : (lt < t2 ? "shrug" : "stand"), T, { shiver: 0.3 }); face(hero, lt < t2 ? "neutral" : "happy", T); look(hero, 0, 0); heroFrost(0.05);
     setBuddyWindow("smug", T); breath(hero, T);
-    const cx = lerp(-1.6, 2.4, ease(k)); camAt([cx + 0.8, 3.0, 13.5], [cx, 1.2, 2.5]);
+    const cx = lerp(-2.3, 1.6, ease(k)); camAt([cx + 0.8, 3.0, 13.5], [cx, 1.2, 2.5]);
     return anchors(hero);
   },
   breath(lt, T, s, dur) {
     door.rotation.y = -1.9; lid.rotation.z = 0; const t2 = s[1];
-    setHero(3.2, 3.9, 0.25); const shocked = lt < t2;
+    setHero(2.6, 3.9, 0.25); const shocked = lt < t2;
     pose(hero, "stand", T, { shiver: 0.4 }); face(hero, shocked ? "shock" : "neutral", T); look(hero, shocked ? 0 : -0.8, shocked ? 0 : 0.1); heroFrost(0.18);
     hero.icicles.forEach(i => (i.visible = lt > 1.0));
     const tw = lt - (t2 + 1.4);
     setBuddyWindow(tw > 0.8 ? "smug" : "happy", T, tw > -0.6 && tw < 0.5 ? "throw" : "stand", clamp((tw + 0.6) / 0.7));
     breath(hero, T, 1.0, 1.9); water(tw);
     const k = ease((lt - t2 + 0.3) / 1.4);
-    camAt([lerp(3.65, 1.2, k), lerp(2.1, 3.2, k), lerp(7.7, 17.5, k)], [lerp(3.2, 0.2, k), lerp(1.85, 1.3, k), lerp(3.9, 2.8, k)]);
+    camAt([lerp(3.05, -0.2, k), lerp(2.1, 3.2, k), lerp(7.7, 18.5, k)], [lerp(2.6, -0.9, k), lerp(1.85, 1.3, k), lerp(3.9, 2.8, k)]);
     return anchors(hero);
   },
   walk(lt, T, s, dur) {

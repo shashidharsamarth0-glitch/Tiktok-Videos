@@ -40,12 +40,13 @@ and move it to Done with the date and video file.
    - https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx → kokoro.onnx
    - https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin → voices.bin
 2. `script.py`: SCENES (hook, timeline cards, CTA).
-3. `python3 gen_tts.py` → vo.wav + timing.json. Voice **"D"** (chosen by the user — never change it):
-   blend af_heart 50% + af_nicole 50%, phrase-level natural pacing and studio polish via
-   `natural_tts.py`, speed 1.03. Voiceover must total ≥ 60.5 s (plus 2 s end hold → 62–72 s
-   video); if short add a line, if long trim a line.
-   Write scripts conversationally so the voice sounds human: contractions, short sentences,
-   commas and "..." where a person would pause, the odd natural aside ("and honestly?").
+3. `python3 gen_tts.py script_<slug>` → vo.wav + timing.json. Voice **"D"** (chosen by the user — never change
+   the voice): blend af_heart 50% + af_nicole 50%, phrase-level natural pacing and studio polish via
+   `natural_tts.py`. **FAST PACING (user request 2026-12-01 — short attention spans): speed 1.15, tight
+   pauses (gen_tts gaps 0.15/0.3 s, natural_tts.PACE) ≈ 170 words/min.** Because speech is faster, scripts
+   need MORE content: aim for ~185–205 spoken words (≈ 8–9 short scenes) so the voiceover totals ≥ 60.5 s
+   (plus 2 s end hold → 62–72 s video). If short, add a beat (not padding pauses); if long, trim a line.
+   Write conversationally so the voice sounds human: contractions, short sentences, the odd "..." pause.
 4. 3D setup once per session: `cd three3d && npm install && cd ..` (three@0.160.0; Playwright/Chromium
    are preinstalled). `python3 render3d.py <slug> test <seconds...>` → LOOK at test3d_*.jpg for every
    scene (framing, faces visible, nothing floating, nothing under captions); fix and re-test. Then render
@@ -65,6 +66,8 @@ and move it to Done with the date and video file.
    qa_sheet.jpg (red bands = TikTok UI zones: nothing important there). Never post a video that fails.
 
 ## Short-form rules (adapted from OpenMontage's short-form + sound-design guides — ideas only)
+- FAST: a new camera angle or shot every ~2–4 s (cut, push-in, close-up for reactions), scenes ≤ ~8 s,
+  the first spoken word within 0.3 s, no slow establishing holds. More beats > longer beats.
 - Hook text on screen within 0.5 s, voice from frame 1, movement in frame 1.
 - Something changes every 1–3 s: HUD tick, pose/face change, prop pop, or the keyword punch-zoom
   (`punch()` in overlays.py; it fires on every *keyword* phrase,

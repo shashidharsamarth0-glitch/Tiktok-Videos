@@ -4,6 +4,8 @@ import re, numpy as np, soundfile as sf, subprocess, os, tempfile
 from kokoro_onnx import Kokoro
 
 SR = 24000
+# Pacing (user asked for faster videos on 2026-12-01: short attention spans). Tighter pauses, same voice.
+PACE = {"comma": (0.07, 0.11), "pause_long": (0.2, 0.28), "phrase": 0.1, "short_phrase_slow": 0.98}
 _k = None
 def kok():
     global _k
@@ -35,7 +37,7 @@ def synth_sentence(text, v, base_speed=0.95, rng=None, segments=None):
     ps = phrases(text)
     for i, (t, end) in enumerate(ps):
         sp = base_speed * rng.uniform(0.96, 1.04)
-        if len(t.split()) <= 3: sp *= 0.95          # short punchy phrases a bit slower
+        if len(t.split()) <= 3: sp *= PACE["short_phrase_slow"]  # short punchy phrases a touch slower
         if t.endswith("?"): sp *= 0.97
         a, _ = k.create(t.replace("*", ""), voice=v, speed=sp, lang="en-us")
         nz = np.where(np.abs(a) > 0.008)[0]
@@ -45,7 +47,7 @@ def synth_sentence(text, v, base_speed=0.95, rng=None, segments=None):
             segments.append((t + ("," if end == "comma" else "..." if end == "pause_long" else ""), tpos, tpos + len(a) / SR))
         tpos += len(a) / SR
         if i < len(ps) - 1:
-            gap = {"comma": rng.uniform(0.12, 0.2), "pause_long": rng.uniform(0.38, 0.5)}.get(end, 0.15)
+            gap = {"comma": rng.uniform(*PACE["comma"]), "pause_long": rng.uniform(*PACE["pause_long"])}.get(end, PACE["phrase"])
             chunks.append(np.zeros(int(gap * SR), np.float32)); tpos += gap
     return np.concatenate(chunks)
 

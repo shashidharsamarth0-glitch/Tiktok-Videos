@@ -7,9 +7,9 @@ import sys, importlib
 SCENES = importlib.import_module(sys.argv[1] if len(sys.argv) > 1 else "script").SCENES  # e.g. python3 gen_tts.py script_cold
 
 VOICE = N.voice({"af_heart": 0.5, "af_nicole": 0.5})
-SPEED = 1.03
+SPEED = 1.15   # was 1.03; sped up 2026-12-01 at the user's request (same voice D)
 SR = N.SR
-gap_sent, gap_scene, gap_title = 0.32, 0.7, 0.35
+gap_sent, gap_scene, gap_title = 0.15, 0.3, 0.2   # tighter pacing (was 0.32, 0.7, 0.35)
 
 t = 0.0; audio = []; meta = []
 for scene in SCENES:

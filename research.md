@@ -15,3 +15,16 @@ metricool.com/tiktok-hashtags, virlo.ai/trends/2026-11, plus WebSearch on hooks 
 - Best times (OpusClip): weekdays 7am / 4pm ET; we post 18:00 ET (fine, keep consistent).
 - Decision: topic "What if you stepped outside at -40° in shorts?" — human-body + winter seasonal, varies
   from the last two (space). Twist: it's Sunday, no mail.
+
+## 2026-12-01 (quick refresh; 11-30 notes still valid)
+Sources: opus.pro/blog/tiktok-hooks-that-go-viral-2026 (34.6k clips), explodingtopics.com/blog/tiktok-trends (Nov 2026 list),
+WebSearch on Dec 2026 trends / viral what-if hooks.
+- Best hook type = outcome/result shown in the first ~2 s (~2x the weakest type); weak openers: "Have you ever wondered...",
+  "Okay so...", "Hi everyone". First decision ~1.5 s → our hook line + a visual of the situation on frame 1 fits.
+- Exploding Topics Nov 2026 top growth is products/gadgets; still no science/what-if trend in top lists → evergreen +
+  curiosity framing, rotate categories.
+- Decision: "What if you shrank to the size of an ant?" — everyday-life/physics (square-cube law, air resistance,
+  surface tension, heat loss), giant-kitchen 3D set (new look after space x2 + winter). Twist: survives everything,
+  gets vacuumed by the buddy. CTA: "giant or even tinier next?" (two options).
+- Caption: question + teaser + searchable phrase ("what happens if you shrink... science explained"); 6 tags
+  (#whatif #fyp broad + #science #physics #learnontiktok + topic #ant).

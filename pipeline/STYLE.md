@@ -37,5 +37,7 @@ out in real time with simple figures, a live counter, calm narration, and a dry,
 ## Reference implementation
 - 3D (current): three3d/core.js + three3d/ep_cold.js + ep3d_cold.py + script_cold.py via render3d.py
   ("What if you stepped outside at -40° in shorts?").
+- 3D example #2 (interior, "giant world" scale trick: cast stays normal size, props/buddy scaled up; top shade for
+  readable white text on bright sets): three3d/ep_tiny.js + ep3d_tiny.py + script_tiny.py + music_tiny.py.
 - 2D stick-figure (previous style, reference only): render.py (black hole), render_cold.py.
 - render_moon.py / script_moon.py = older v2 style (kept for reference only).

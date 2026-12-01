@@ -137,6 +137,15 @@ function pose(C, name, t, opt = {}) {
   if (name === "mug") { out(0, 0.12); A[1].rotation.x = -1.25; A[1].rotation.z = 0.25; }
   if (name === "sit") { L[0].rotation.x = -1.5; L[1].rotation.x = -1.5; L[0].rotation.z = 0.15; L[1].rotation.z = -0.15; bob = -0.72;
     A[0].rotation.set(-1.0, 0, 0.6); A[1].rotation.set(-1.0, 0, -0.6); }
+  if (name === "lift") { // both arms straight overhead (holding something up)
+    A[0].rotation.z = -2.75; A[1].rotation.z = 2.75; const s = Math.sin(t * 5) * 0.04; A[0].rotation.z += s; A[1].rotation.z -= s;
+    L[0].rotation.z = -0.12; L[1].rotation.z = 0.12; C.head.rotation.x = -0.15; }
+  if (name === "float") { // starfish: arms + legs spread, gentle wobble (falling, floating, being sucked up)
+    const s = Math.sin(t * 3); A[0].rotation.z = -1.35 - 0.15 * s; A[1].rotation.z = 1.35 + 0.15 * s;
+    L[0].rotation.z = -0.4 + 0.08 * s; L[1].rotation.z = 0.4 - 0.08 * s; L[0].rotation.x = 0.2 * s; L[1].rotation.x = -0.2 * s; }
+  if (name === "yell") { // arms up in a V, waving, head tilted back (shouting for help)
+    A[0].rotation.z = -2.3 - 0.3 * Math.sin(t * 11); A[1].rotation.z = 2.3 + 0.3 * Math.sin(t * 11 + 1); C.head.rotation.x = -0.35;
+    bob = Math.abs(Math.sin(t * 6)) * 0.12; }
   C.root.position.y = (opt.y || 0) + bob;
   if (opt.shiver) { C.torso.rotation.z = Math.sin(t * 61) * 0.035 * opt.shiver; C.head.rotation.y = Math.sin(t * 47) * 0.04 * opt.shiver; }
 }

@@ -27,7 +27,7 @@ The old 2D stick-figure renderers (render.py, render_cold.py, stick.py) are kept
 - Recurring cast in core.js: HERO_LOOK (ginger hair, round glasses, white tee, red shorts, flip-flops)
   and BUDDY_LOOK (yellow hoodie, blue scarf, beanie, mug). Change outfits per topic with
   `makeChar(Object.assign({}, HERO_LOOK, {...}))` but keep faces/hair/glasses so viewers recognise them.
-  Poses: stand walk trudge hug hugstill wave point shrug throw mug sit; faces: happy smug shock scared sad neutral;
+  Poses: stand walk trudge hug hugstill wave point shrug throw mug sit lift float yell; faces: happy smug shock scared sad neutral;
   `frost(C,k)`, `breath(C,T)`, `look(C,x,y)`. Add new poses to core.js (they are reusable).
 
 ## Steps

@@ -28,3 +28,15 @@ WebSearch on Dec 2026 trends / viral what-if hooks.
   gets vacuumed by the buddy. CTA: "giant or even tinier next?" (two options).
 - Caption: question + teaser + searchable phrase ("what happens if you shrink... science explained"); 6 tags
   (#whatif #fyp broad + #science #physics #learnontiktok + topic #ant).
+
+## 2026-12-02 (quick refresh; 11-30 / 12-01 notes still valid)
+Sources: socialpilot.co/blog/tiktok-trends (updated Dec 1 2026), nps.gov/deva weather-and-climate, ncei.noaa.gov
+earths-hottest-temperature, aafp.org/afp/2005/0601/p2133, nationalgeographic.com extreme-heat-body.
+- Trends Dec 1–10: holiday formats (#christmastree, #elfontheshelf, #adventcalendar, holiday hauls); still no science
+  trend in top lists → evergreen science + viewer requests; 3–5 hashtags (1–2 broad + niche) confirmed again.
+- Topic = open viewer request (Death Valley in winter clothes, @Saltwatercowboy). Facts verified: 134°F/57°C Furnace
+  Creek 10 Jul 1913 (WMO-certified 2012; questioned by some researchers → said "officially"); ground 201°F, 15 Jul 1972
+  (NPS); heat stroke core > 104°F/40°C, sweat up to ~1.5 L/h+ (AAFP); trapped sweat can't evaporate (NatGeo).
+- Hook "What if you wore a *parka* in Death Valley?"; opener line "This man is wearing a parka... in Death Valley."
+  Twist: hero ditches parka and recovers; buddy in shorts gets sunburnt ("Medium rare"). CTA: volcano or the Sun.
+- Tags: #whatif #fyp #science #deathvalley #extremeheat; caption with "what happens to your body in extreme heat".

@@ -43,9 +43,10 @@ and move it to Done with the date and video file.
 3. `python3 gen_tts.py script_<slug>` → vo.wav + timing.json. Voice **"D"** (chosen by the user — never change
    the voice): blend af_heart 50% + af_nicole 50%, phrase-level natural pacing and studio polish via
    `natural_tts.py`. **FAST PACING (user request 2026-12-01 — short attention spans): speed 1.15, tight
-   pauses (gen_tts gaps 0.15/0.3 s, natural_tts.PACE) ≈ 170 words/min.** Because speech is faster, scripts
-   need MORE content: aim for ~185–205 spoken words (≈ 8–9 short scenes) so the voiceover totals ≥ 60.5 s
-   (plus 2 s end hold → 62–72 s video). If short, add a beat (not padding pauses); if long, trim a line.
+   pauses (gen_tts gaps 0.15/0.3 s, natural_tts.PACE) ≈ 170 words/min.** Video length comes from
+   `config.py`: GROWTH mode (now, until 10K followers) = 25–40 s video ≈ 75–105 spoken words in 4–6 short
+   scenes; REWARDS mode = 62–72 s ≈ 185–205 words. gen_tts.py prints whether the voiceover fits; if not,
+   add or trim a line (never pad with pauses). Scene 1 is ALWAYS the "What's up." cold open (STYLE.md).
    Write conversationally so the voice sounds human: contractions, short sentences, the odd "..." pause.
 4. 3D setup once per session: `cd three3d && npm install && cd ..` (three@0.160.0; Playwright/Chromium
    are preinstalled). `python3 render3d.py <slug> test <seconds...>` → LOOK at test3d_*.jpg for every
@@ -61,7 +62,7 @@ and move it to Done with the date and video file.
 6. Concat scenes3d/s*.mp4 (`-c copy`) → video.mp4, then the FINAL ENCODE
    (required — film grain makes raw renders 300 MB+, GitHub rejects files over 100 MB):
    `ffmpeg -i video.mp4 -i mix.wav -map 0:v -map 1:a -vf hqdn3d=1.2:1.2:4:4 -c:v libx264 -preset medium -crf 21 -maxrate 5M -bufsize 10M -pix_fmt yuv420p -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 44100 -c:a aac -b:a 192k -shortest -movflags +faststart final.mp4`
-7. QA GATE (required): `python3 qa.py final.mp4` must print `QA: PASS` (duration 62–72 s, 1080x1920
+7. QA GATE (required): `python3 qa.py final.mp4` must print `QA: PASS` (duration per config.py, 1080x1920
    h264 + aac, < 45 MB, -14 LUFS ±1, true peak ≤ -1 dBTP, no black frames, no dead air). Then LOOK at
    qa_sheet.jpg (red bands = TikTok UI zones: nothing important there). Never post a video that fails.
 

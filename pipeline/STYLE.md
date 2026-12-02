@@ -3,6 +3,20 @@
 Reference style = "simulator" what-ifs: you are dropped into a specific scenario and watch it play
 out in real time with simple figures, a live counter, calm narration, and a dry, funny twist.
 
+## GROWTH MODE — short + "What's up" cold open (user decision 2026-12-01, until 10K followers)
+- **Length 25–40 s** (config.py MODE="growth"; ≈ 75–105 spoken words at the fast pace, 4–6 short scenes).
+  Creator Rewards (60 s+) needs 10K followers anyway; completion rate matters more right now.
+  When Metricool shows ≥ 10,000 followers, set config.MODE = "rewards" (62–72 s) and tell the user.
+- **Cold open (first ~2.5 s), every video:** the narrator says **"What's up."** and IMMEDIATELY follows
+  with something out of pocket — weird, unexpected, funny — that is a TRUE-to-the-story flash-forward of
+  the most extreme moment. Example (-40° episode): "What's up. My nose hairs are frozen, I'm in flip-flops,
+  and it's minus forty." The first frame shows that moment (the hero mid-disaster, waving/deadpan at the
+  camera, e.g. frozen solid), NOT a calm establishing shot. Then rewind: "Okay, let's back up." / "Here's
+  how I got here." and play the story fast to the twist. The serif "What if…" hook text with the red
+  keyword is on screen from frame 1 so it works muted.
+- Out-of-pocket ≠ fake: never invent a false science claim for shock value; exaggerate the situation,
+  not the facts. Nothing gross, cruel, sexual or about real people.
+
 ## Premise (most important)
 - Personal + specific + a little absurd: "What if YOU fell off a cruise ship?", "What if every human
   clapped at once?", "What if electrons vanished for 5 seconds?". Prefer: you / everyone / for N seconds.

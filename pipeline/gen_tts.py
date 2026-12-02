@@ -29,5 +29,7 @@ for scene in SCENES:
 sf.write("vo_raw.wav", np.concatenate(audio).astype(np.float32), SR)
 N.studio("vo_raw.wav", "vo.wav")
 json.dump(meta, open("timing.json", "w"), indent=1)
-print("total", round(t, 2), "s  (need >= 60.5 s; add a line or gaps if short)")
+import config
+lo, hi = config.VO_TARGET
+print("total", round(t, 2), f"s  (target {lo:.1f}-{hi:.1f} s in {config.MODE} mode, {config.WORDS};", "OK)" if lo <= t <= hi else "OUT OF RANGE: add or trim a line)")
 for m in meta: print(m["id"], round(m["start"], 2), round(m["end"], 2))

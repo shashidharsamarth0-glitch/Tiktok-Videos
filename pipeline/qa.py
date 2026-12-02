@@ -1,7 +1,7 @@
 """Post-render self-review gate (idea from OpenMontage's 'never present a broken render' rule; own code).
 
 Usage: python3 qa.py final.mp4        -> prints a report, writes qa_sheet.jpg, exit code 1 on any FAIL.
-Checks: duration 62-72 s (Creator Rewards), 1080x1920 H.264 + AAC audio, size < 45 MB (GitHub),
+Checks: duration from config.py (growth mode 25-40 s; rewards mode 62-72 s), 1080x1920 H.264 + AAC audio, size < 45 MB (GitHub),
 loudness -14 LUFS +/-1 and true peak <= -1.0 dBTP, no black stretches, no silence gaps > 1.6 s
 before the end hold, and a 6-frame contact sheet (look at it!) incl. the TikTok UI dead zones.
 """
@@ -16,7 +16,9 @@ def check(ok, msg): (notes if ok else fails).append(("PASS " if ok else "FAIL ")
 pr = json.loads(run("ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", f).stdout)
 dur = float(pr["format"]["duration"]); size = os.path.getsize(f) / 1e6
 v = [s for s in pr["streams"] if s["codec_type"] == "video"]; a = [s for s in pr["streams"] if s["codec_type"] == "audio"]
-check(62 <= dur <= 72, f"duration {dur:.1f}s (62-72)")
+import config
+lo, hi = config.DURATION
+check(lo <= dur <= hi, f"duration {dur:.1f}s ({lo:.0f}-{hi:.0f}, {config.MODE} mode)")
 check(bool(v) and v[0]["width"] == 1080 and v[0]["height"] == 1920 and v[0]["codec_name"] == "h264", "video 1080x1920 h264")
 check(bool(a) and a[0]["codec_name"] == "aac", "audio track aac")
 check(size < 45, f"size {size:.1f} MB (<45)")
@@ -33,7 +35,7 @@ check(not blacks, f"no black stretches {blacks if blacks else ''}")
 
 si = run("ffmpeg", "-nostats", "-i", f, "-af", "silencedetect=n=-45dB:d=1.6", "-vn", "-f", "null", "-").stderr
 sil = [float(s) for s in re.findall(r"silence_start: ([\d.]+)", si)]
-sil = [s for s in sil if s < dur - 3.5]
+sil = [s for s in sil if s < dur - 3.0]
 check(not sil, f"no dead-air gaps > 1.6 s {sil if sil else ''}")
 
 # contact sheet with TikTok dead zones (top 108, bottom 320, right 120 px) outlined

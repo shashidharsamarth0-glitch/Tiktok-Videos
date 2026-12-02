@@ -46,7 +46,7 @@ and move it to Done with the date and video file.
    pauses (gen_tts gaps 0.15/0.3 s, natural_tts.PACE) ≈ 170 words/min.** Video length comes from
    `config.py`: GROWTH mode (now, until 10K followers) = 25–40 s video ≈ 75–105 spoken words in 4–6 short
    scenes; REWARDS mode = 62–72 s ≈ 185–205 words. gen_tts.py prints whether the voiceover fits; if not,
-   add or trim a line (never pad with pauses). Scene 1 is ALWAYS the "What's up." cold open (STYLE.md).
+   add or trim a line (never pad with pauses). Scene 1 ALWAYS starts with the trademark opener "What's up, *bitches*." + an out-of-pocket line (STYLE.md).
    Write conversationally so the voice sounds human: contractions, short sentences, the odd "..." pause.
 4. 3D setup once per session: `cd three3d && npm install && cd ..` (three@0.160.0; Playwright/Chromium
    are preinstalled). `python3 render3d.py <slug> test <seconds...>` → LOOK at test3d_*.jpg for every

@@ -72,6 +72,9 @@ def events(meta, script_module=None):
         for s in sc["sents"]:
             for p in s["phrases"]:
                 if "*" in p["text"]: ev.append((p["start"] + 0.02, "pop"))
+    s0 = meta[0]["sents"][0]
+    if s0["text"].replace("*", "").lower().startswith("what's up"):   # trademark opener: whoosh-in + impact + sparkle
+        ev += [(s0["start"] + 0.01, "impact"), (s0["start"] + 0.02, "sparkle")]
     ids = [sc["id"] for sc in meta]
     twist = getattr(script_module, "TWIST", None) or (ids[-2] if len(ids) > 2 else ids[-1])
     tw = meta[ids.index(twist)]["start"]

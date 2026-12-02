@@ -8,7 +8,8 @@ out in real time with simple figures, a live counter, calm narration, and a dry,
   Creator Rewards (60 s+) needs 10K followers anyway; completion rate matters more right now.
   When Metricool shows ≥ 10,000 followers, set config.MODE = "rewards" (62–72 s) and tell the user.
 - **TRADEMARK OPENER (user decision 2026-12-01), every video:** the very first spoken words are exactly
-  **"What's up, *bitches*."** (keep this wording; it's the channel's signature — the red keyword is
+  **"What's up *bitches*!"** (keep this wording, written as one burst with "!" and no comma; it is
+  auto-boosted: pitched up + ~5 dB louder + an impact/sparkle hit — see gen_tts.py HYPE and sfx.py; it's the channel's signature — the red keyword is
   "bitches"). Right after it comes one out-of-pocket line — weird, unexpected, funny — that is a TRUE
   flash-forward of the most absurd moment, ideally pointing at the hero ("This man is wearing a snowsuit…
   in Death Valley."). The first frame shows that moment (hero mid-disaster, deadpan or waving at the

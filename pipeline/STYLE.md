@@ -55,5 +55,7 @@ out in real time with simple figures, a live counter, calm narration, and a dry,
   ("What if you stepped outside at -40° in shorts?").
 - 3D example #2 (interior, "giant world" scale trick: cast stays normal size, props/buddy scaled up; top shade for
   readable white text on bright sets): three3d/ep_tiny.js + ep3d_tiny.py + script_tiny.py + music_tiny.py.
+- 3D example #3 (several sets in one episode — sceneFor returns a CUR set chosen inside each scene function, so one
+  scene can cut between sets mid-way; world-scaling instead of character-scaling): three3d/ep_micro.js + ep3d_micro.py.
 - 2D stick-figure (previous style, reference only): render.py (black hole), render_cold.py.
 - render_moon.py / script_moon.py = older v2 style (kept for reference only).

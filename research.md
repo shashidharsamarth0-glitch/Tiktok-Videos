@@ -40,3 +40,17 @@ earths-hottest-temperature, aafp.org/afp/2005/0601/p2133, nationalgeographic.com
 - Hook "What if you wore a *parka* in Death Valley?"; opener line "This man is wearing a parka... in Death Valley."
   Twist: hero ditches parka and recovers; buddy in shorts gets sunburnt ("Medium rare"). CTA: volcano or the Sun.
 - Tags: #whatif #fyp #science #deathvalley #extremeheat; caption with "what happens to your body in extreme heat".
+
+## 2026-12-03 (quick refresh; 11-30 → 12-02 notes still valid)
+Sources: socialpilot.co/blog/tiktok-trends (early Dec 2026 list), scientificamerican.com "How to Swim in Molasses"
+(Purcell/Berg low-Reynolds-number facts), orkin.com dust-mite appearance (its "500 microns (0.05 mm)" is internally
+inconsistent → used the common 0.2–0.3 mm figure), bio.libretexts.org microbe size.
+- Trends Dec 1–10: holiday hauls, Elf on the Shelf/advent, tree decorating, "wipe the lens" reveal, Hanukkah (Dec 4–12);
+  still no science/what-if trend in top lists → evergreen science + viewer requests; 3–5 hashtags (1–2 broad + niche) again.
+- Topic = oldest open viewer request (Layni Leon, "Tinier!!!") → bacterium size. Facts: dust mite ~0.25 mm; bacterium ~2 µm;
+  water acts like molasses/honey at that scale; a bacterium that stops swimming halts in < 1/10 of an atom's width (Berg);
+  Brownian motion = molecule hits from all sides (HUD "trillions per second, at least" — true lower bound); corkscrew flagella.
+- Hook "What if you shrank to the size of a *bacterium*?"; opener line "This man is about to get sipped... by his best friend."
+  Callback to the ant episode + on-screen "Tinier!!!" comment card (rewards commenters). Twist: drifts into buddy's cocoa,
+  buddy sips; "Relax. He swallows bacteria all day." CTA: atom-sized or back to normal.
+- Tags: #whatif #fyp #science #microbiology #physics.

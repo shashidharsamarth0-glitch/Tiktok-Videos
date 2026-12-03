@@ -54,3 +54,13 @@ inconsistent → used the common 0.2–0.3 mm figure), bio.libretexts.org microb
   Callback to the ant episode + on-screen "Tinier!!!" comment card (rewards commenters). Twist: drifts into buddy's cocoa,
   buddy sips; "Relax. He swallows bacteria all day." CTA: atom-sized or back to normal.
 - Tags: #whatif #fyp #science #microbiology #physics.
+
+## 2026-12-03 (second video, same-day; user posts the bacterium video manually)
+Sources: nationalgeographic.com 130612-cheetah-speed-hunting (collar study: fastest recorded 58 mph / 93 km/h; agility and
+acceleration matter more than top speed), npr.org fancy-feet-wild-cheetahs (2013).
+- Topic: "What if you had cheetah speed for 10 seconds?" — animals/everyday life (new category, new outdoor street set after
+  4 interior/body-scale episodes). Said "about sixty miles an hour" (measured 58, often quoted ~60–70). 60 mph ≈ 27 m/s →
+  ~270 m in 10 s; a football field in under 4 s. Tail-as-counterbalance in turns is widely reported (kept simple, not quantified).
+- Opener line "This man is outrunning a bus... in flip-flops." Twist: no tail → overshoots the bus stop, ends 270 m down the
+  road barefoot while the buddy waves from the bus. CTA: shark or eagle powers.
+- Tags: #whatif #fyp #science #cheetah #animals.

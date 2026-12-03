@@ -47,21 +47,30 @@ def _size(um):
     if um >= 1000: return f"{um / 1000:.2f} mm" if um < 10000 else f"{um / 10000:.1f} cm"
     return f"{um:.0f} µm"
 
+def _mm(um, k):
+    """Height in plain millimetres (no µm/nm): snaps to the clean target value once the shrink is done."""
+    mm = um / 1000
+    if k >= 1: mm = round(mm, 3)
+    if mm >= 1: return f"{mm:.0f} mm" if mm >= 2 else f"{mm:.1f} mm"
+    if mm >= 0.1: return f"{mm:.2f} mm"
+    if mm >= 0.01: return f"{mm:.3f}".rstrip("0") + " mm"
+    return f"{mm:.3f} mm"
+
 def overlay(sid, lt, sc, d, a, img):
     if sid == "hook":
-        img._hud = ("Your height", "2 µm", "about one bacterium")
+        img._hud = ("Your height", "0.002 mm", "about one bacterium")
         pass
     elif sid == "shrink":
         t2 = sentence_t(sc, 1)
         if lt < t2:
-            img._hud = ("Your height", "0.5 cm", "last episode: ant")
+            img._hud = ("Your height", "5 mm", "last episode: ant size")
             if lt > 0.5:
                 k = ease((lt - 0.5) / 0.3); al = int(255 * clamp((lt - 0.5) / 0.15) * clamp((t2 - lt) / 0.25))
                 hx, hy = a["head"]; _comment(d, 610, 440, al, 0.85 + 0.15 * k)
         else:
             k = ease((lt - t2 - 0.3) / 1.4)
             um = math.exp(lerp(math.log(5000), math.log(250), k))
-            img._hud = ("Your height", _size(um), "shrinking…" if k < 1 else "dust-mite size")
+            img._hud = ("Your height", _mm(um, k), "shrinking…" if k < 1 else "dust-mite size")
             if 0.1 < lt - t2 < 1.9:
                 hx, hy = a["head"]; al = int(255 * clamp((t2 + 1.9 - lt) / 0.4))
                 for j in range(6):
@@ -74,7 +83,7 @@ def overlay(sid, lt, sc, d, a, img):
         if lt < t2:
             k = ease((lt - 0.2) / 1.3)
             um = math.exp(lerp(math.log(250), math.log(2), k))
-            img._hud = ("Your height", f"{um:.0f} µm" if um >= 3 else "2 µm", "shrinking…" if k < 1 else "bacterium size")
+            img._hud = ("Your height", _mm(um, k), "shrinking…" if k < 1 else "bacterium size")
             if lt < 1.6:
                 hx, hy = a["head"]; al = int(255 * clamp((1.6 - lt) / 0.4))
                 for j in range(6):
@@ -83,7 +92,7 @@ def overlay(sid, lt, sc, d, a, img):
         elif lt < tStop:
             img._hud = ("Water feels like", "Honey", "at your size")
         else:
-            img._hud = ("Coasting distance", "< 0.01 nm", "you stop instantly")
+            img._hud = ("Coasting distance", "0 mm", "you stop instantly")
             hx, hy = a["head"]; al = int(255 * clamp((lt - tStop - 0.9) / 0.2))
             if lt > tStop + 0.9: _bubble(d, hx + 150, hy - 60, "…oh.", 40, al)
     elif sid == "jiggle":

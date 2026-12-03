@@ -146,6 +146,13 @@ function pose(C, name, t, opt = {}) {
   if (name === "yell") { // arms up in a V, waving, head tilted back (shouting for help)
     A[0].rotation.z = -2.3 - 0.3 * Math.sin(t * 11); A[1].rotation.z = 2.3 + 0.3 * Math.sin(t * 11 + 1); C.head.rotation.x = -0.35;
     bob = Math.abs(Math.sin(t * 6)) * 0.12; }
+  if (name === "sprint") { // full-speed run: big leg/arm swing, torso leaning into it (opt.k = 0..1 intensity)
+    const k = opt.k === undefined ? 1 : opt.k, s = Math.sin(t * 17);
+    L[0].rotation.x = s * 1.1 * k; L[1].rotation.x = -s * 1.1 * k; A[0].rotation.x = -s * 1.3 * k; A[1].rotation.x = s * 1.3 * k;
+    out(0, 0.2); out(1, 0.2); C.torso.rotation.x = 0.35 * k; C.head.rotation.x = -0.3 * k; bob = Math.abs(Math.cos(t * 17)) * 0.12 * k;
+  }
+  if (name === "crouch") { // ready-set-go crouch
+    L[0].rotation.x = -0.9; L[1].rotation.x = 0.5; C.torso.rotation.x = 0.7; C.head.rotation.x = -0.6; A[0].rotation.x = 0.6; A[1].rotation.x = -0.9; bob = -0.25; }
   C.root.position.y = (opt.y || 0) + bob;
   if (opt.shiver) { C.torso.rotation.z = Math.sin(t * 61) * 0.035 * opt.shiver; C.head.rotation.y = Math.sin(t * 47) * 0.04 * opt.shiver; }
 }

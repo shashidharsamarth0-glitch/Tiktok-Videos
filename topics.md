@@ -7,3 +7,4 @@
 - 2026-12-02: What if you wore a parka in Death Valley? (viewer request @Saltwatercowboy; human body / heat; role swap of -40°; twist: buddy in shorts gets sunburnt, "medium rare")
 - 2026-12-03: What if you shrank to the size of a bacterium? (viewer request Layni Leon "Tinier!!!"; sequel to the ant episode; microbe water world + molecules; twist: drifts into buddy's cocoa and gets sipped)
 - 2026-12-03: What if you had cheetah speed for 10 seconds? (animals / everyday life; 3D suburban street + bus; twist: overshoots the bus stop, buddy waves from the bus)
+- 2026-12-04: What if you grew back to normal size? (viewer request "Back to normal"; part 3 of the shrink saga; giant buddy's cocoa mustache + kitchen, world-scaling; falls/strength square-cube law; twist: buddy offers cocoa, he'll pass)

@@ -64,3 +64,17 @@ acceleration matter more than top speed), npr.org fancy-feet-wild-cheetahs (2013
 - Opener line "This man is outrunning a bus... in flip-flops." Twist: no tail → overshoots the bus stop, ends 270 m down the
   road barefoot while the buddy waves from the bus. CTA: shark or eagle powers.
 - Tags: #whatif #fyp #science #cheetah #animals.
+
+## 2026-12-04 (quick refresh; 11-30 → 12-03 notes still valid)
+Sources: virlo.ai/trends/2026-12 (53 Dec trends, data as of Dec 4), socialpilot.co/blog/tiktok-trends (Dec 2026 list),
+Haldane "On Being the Right Size" (1926, cs.utexas.edu copy), wikipedia Square–cube law, scienceabc why-small-animals-survive-falls.
+- Trends: still no science/what-if trend in the Dec lists; closest formats are wish/hypothetical ("Genie you have 4 wishes")
+  and POV framing → keeps confirming "what if" curiosity + evergreen science; 3–5 tags (1–2 broad + niche).
+- Topic = oldest open viewer request ("Back to normal", reply to the bacterium CTA) → part 3 of the shrink saga.
+  Facts: small bodies hit a low terminal velocity (drag ~ area, weight ~ volume; Haldane: a mouse survives a mine-shaft fall),
+  strength ~ area vs weight ~ volume → tiny = very strong for its size; growing back undoes both. HUD kept qualitative
+  ("Ant-level for your size", "Fall damage 0") rather than inventing exact multiples.
+- Clean continuity: retcon that he got stuck in the buddy's cocoa mustache (no inside-the-body visuals).
+  Opener line "This man is about to fall off his best friend's mustache." Twist: buddy offers cocoa, "He'll pass."
+  CTA: giant or invisible next.
+- Tags: #whatif #fyp #science #physics #learnontiktok; caption with "square-cube law explained".

@@ -9,3 +9,4 @@
 - 2026-12-03: What if you had cheetah speed for 10 seconds? (animals / everyday life; 3D suburban street + bus; twist: overshoots the bus stop, buddy waves from the bus)
 - 2026-12-04: What if you grew back to normal size? (viewer request "Back to normal"; part 3 of the shrink saga; giant buddy's cocoa mustache + kitchen, world-scaling; falls/strength square-cube law; twist: buddy offers cocoa, he'll pass)
 - 2026-12-05: What if you licked a frozen lamppost? (made for the user's MANUAL post, not scheduled in Metricool and not in videos/; human body / winter; snowy street + metal lamppost; twist: buddy licks it 'for science')
+- 2026-12-06: What if you fell through a frozen lake? (viewer request @ava; MANUAL post, not in videos/; safety/human body; frozen lake + shore; 1-10-1 rule, face the way you came, kick, roll; twist: buddy had a rope the whole time)

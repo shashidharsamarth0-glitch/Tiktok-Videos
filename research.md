@@ -78,3 +78,17 @@ Haldane "On Being the Right Size" (1926, cs.utexas.edu copy), wikipedia Square�
   Opener line "This man is about to fall off his best friend's mustache." Twist: buddy offers cocoa, "He'll pass."
   CTA: giant or invisible next.
 - Tags: #whatif #fyp #science #physics #learnontiktok; caption with "square-cube law explained".
+
+## 2026-12-07 (quick refresh; 11-30 → 12-04 notes still valid)
+Sources: virlo.ai/trends/2026-12 (74 Dec trends as of Dec 7), utahavalanchecenter.org/faq, popsci.com/caught-in-an-avalanche.
+(socialpilot.co trends page could not be fetched this run.)
+- Trends: top Dec formats are couple montages, nostalgic POV, "0 to 100% loading transformation", Christmas dances;
+  still no science/what-if trend → evergreen curiosity + viewer requests; winter topics stay seasonal. 3–5 tags (1–2 broad + niche).
+- Topic = oldest open viewer request (@ava, "do avalanche because it sounds like ava"). Facts (Utah Avalanche Center):
+  ~90% of avalanche incidents are triggered by the victim or their party; dry slabs typically 60–80 mph ~5 s after fracture;
+  if caught: get off the slab / grab a tree early / swim hard; as it slows clear an air space at your mouth + push a hand up;
+  debris sets up like concrete; ~93% recovered alive within 15 min, 20–30% after 45 min. Said "about seventy", "nine out of ten".
+- Hook "What if you got caught in an *avalanche*?"; opener line "This man is buried in an avalanche... and he's waving."
+  New look: cutaway "diorama" of the debris (see the buried hero + air pocket) + long pine slope. HUD gag "Av-alanche / @ava".
+  Twist: buddy's beacon finds him in 4 min, still waving ("hi ava!"). CTA: quicksand or a tornado.
+- Tags: #whatif #fyp #science #avalanche #avalanchesafety; caption adds a real safety note (beacon/probe/shovel, forecast).

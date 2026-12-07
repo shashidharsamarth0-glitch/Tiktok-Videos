@@ -153,6 +153,9 @@ function pose(C, name, t, opt = {}) {
   }
   if (name === "crouch") { // ready-set-go crouch
     L[0].rotation.x = -0.9; L[1].rotation.x = 0.5; C.torso.rotation.x = 0.7; C.head.rotation.x = -0.6; A[0].rotation.x = 0.6; A[1].rotation.x = -0.9; bob = -0.25; }
+  if (name === "swim") { // freestyle windmill arms + flutter kick (swimming in water, sand, avalanche snow...)
+    const s = t * 8; A[0].rotation.set(-s, 0, -0.25); A[1].rotation.set(-s - Math.PI, 0, 0.25);
+    L[0].rotation.x = 0.45 * Math.sin(t * 14); L[1].rotation.x = -0.45 * Math.sin(t * 14); C.head.rotation.x = -0.2; }
   C.root.position.y = (opt.y || 0) + bob;
   if (opt.shiver) { C.torso.rotation.z = Math.sin(t * 61) * 0.035 * opt.shiver; C.head.rotation.y = Math.sin(t * 47) * 0.04 * opt.shiver; }
 }

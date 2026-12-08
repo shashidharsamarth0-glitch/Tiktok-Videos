@@ -92,3 +92,15 @@ Sources: virlo.ai/trends/2026-12 (74 Dec trends as of Dec 7), utahavalanchecente
   New look: cutaway "diorama" of the debris (see the buried hero + air pocket) + long pine slope. HUD gag "Av-alanche / @ava".
   Twist: buddy's beacon finds him in 4 min, still waving ("hi ava!"). CTA: quicksand or a tornado.
 - Tags: #whatif #fyp #science #avalanche #avalanchesafety; caption adds a real safety note (beacon/probe/shovel, forecast).
+
+## 2026-12-08 (quick refresh; 12-07 notes still valid)
+Sources: virlo.ai/trends/2026-12 (data as of Dec 7), bigthink.com/starts-with-a-bang/the-physics-of-santa-claus (Ethan Siegel),
+popsci.com "How long would it take Santa to deliver presents" (2012) + smithsonianmag "relativity clouds" (estimates vary).
+- Trends: couple montages, nostalgic POV, "Boom Clap confetti pop", Christmas dances, "Report to the North Pole for Work";
+  still no science/what-if trend in top lists → seasonal Christmas angle on evergreen physics. No open viewer requests.
+- Topic (holiday physics — new category, new night-town look): "What if you had to deliver every present in one night?"
+  Facts (Big Think): ~1.6 billion households, ~500 million (≈31%) visited; ~31 h of night with time zones; ~223 µs/house
+  (≈4,500/s); ~6,400 mph (≈ Mach 8) if half the time is travel; trillions of joules/s of air heating → needs a heat shield.
+  Other writers give much higher speeds → hedged ("one physicist", "about").
+- Opener line "This man is on fire... and he's still delivering socks." Twist: posted Dec 8 → buddy: "it's December eighth."
+  CTA: flying reindeer or Santa on Mars. Tags: #whatif #fyp #christmas #science #santa #physics.

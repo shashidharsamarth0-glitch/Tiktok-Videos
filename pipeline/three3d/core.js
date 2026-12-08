@@ -97,6 +97,12 @@ function makeChar(o) {
     mk(new THREE.CylinderGeometry(0.53, 0.53, 0.14, 14), mat(o.beanieBand), head, [0, 0.6, -0.02]);
     mk(new THREE.IcosahedronGeometry(0.13, 1), mat(o.beanieBand), head, [0, 1.07, -0.02]);
   }
+  if (o.santaHat) { // floppy red cone hat with a white fur band + pompom (sits over the hair)
+    const red = mat(0xd42a2a), fur = mat(0xfaf6ee, { roughness: 1 }); C.hat = grp(head, [0, 0.78, -0.02]);
+    mk(new THREE.ConeGeometry(0.5, 0.95, 10), red, C.hat, [0.12, 0.42, -0.05], [-0.25, 0, -0.45]);
+    mk(new THREE.TorusGeometry(0.47, 0.1, 6, 16), fur, C.hat, [0, 0.02, 0], [Math.PI / 2, 0, 0]);
+    mk(new THREE.IcosahedronGeometry(0.14, 1), fur, C.hat, [0.47, 0.75, -0.2]);
+  }
   if (o.mug) { C.mug = grp(C.arms[1], [0, -0.72, 0.12]);
     mk(new THREE.CylinderGeometry(0.11, 0.1, 0.22, 12), mat(0xf0ece4, { flatShading: false }), C.mug, [0, 0.05, 0]);
     mk(new THREE.CylinderGeometry(0.095, 0.095, 0.01, 12), mat(0x6b3a22), C.mug, [0, 0.15, 0]); C.mug.visible = false; }
@@ -187,7 +193,7 @@ function breath(C, t, strength = 1, period = 1.8) {
 
 // ------------------------------------------------------------------ helpers
 function camAt(p, l) { cam.position.set(...p); cam.lookAt(...l); }
-function proj(v) { const q = v.clone().project(cam); return [(q.x + 1) / 2 * W, (1 - q.y) / 2 * H]; }
+function proj(v) { cam.updateMatrixWorld(); const q = v.clone().project(cam); return [(q.x + 1) / 2 * W, (1 - q.y) / 2 * H]; }
 function wp(o) { return o.getWorldPosition(new THREE.Vector3()); }
 function anchors(C) { const f = wp(C.toes[0] || C.legs[0]), h = wp(C.head); h.y += 0.45; return { head: proj(h), foot: proj(f), root: proj(wp(C.root)) }; }
 

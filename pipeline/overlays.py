@@ -68,5 +68,7 @@ def draw_hud(d, src, lt):
     if h2: stick.hud(d, h2[0], h2[1], h2[2], x=590, y=190, alpha=int(255 * k), vcolor=(255, 120, 120))
 
 def draw_cta(d, k):
-    stick.rich_text(d, CTA_TEXT, W / 2, 560, 80, stick.SERIF, W - 140, alpha=int(255 * k), hl=RED)
-    stick.rich_text(d, "comment below", W / 2, 680, 48, stick.SERIF_I, W - 140, alpha=int(220 * k))
+    stick.rich_text(d, CTA_TEXT, W / 2, 480, 80, stick.SERIF, W - 140, alpha=int(255 * k), hl=RED)
+    # channel-wide sign-off (user request 2026-12-08): comment ideas + follow to be featured
+    stick.rich_text(d, "comment your idea + *follow*", W / 2, 615, 48, stick.SERIF_I, W - 140, alpha=int(220 * k), hl=RED)
+    stick.rich_text(d, "to get it featured", W / 2, 675, 48, stick.SERIF_I, W - 140, alpha=int(220 * k))

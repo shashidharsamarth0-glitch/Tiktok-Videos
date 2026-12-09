@@ -41,9 +41,14 @@ out in real time with simple figures, a live counter, calm narration, and a dry,
 - **Hook** (first ~3.5 s): centered serif question, ONE keyword in red: "What if you fell into a *black hole*?"
 - **Captions**: one short phrase at a time, italic serif, keyword in red (mark with *asterisks* in
   script.py; stripped before speaking), soft dark backing band, y≈1230.
-- **CTA** at the end in the same serif style ("What should we ___ *next*?" + "comment below").
-  Comments drive reach: make it easy to answer with two concrete options in the voiceover
-  (e.g. "Lava or a tornado? Tell me in the *comments*.").
+- **CTA** at the end in the same serif style ("What should we ___ *next*?"; overlays.draw_cta adds the
+  sign-off "comment your idea + *follow* / to get it featured" automatically; the end card spans y ≈ 400–710, so keep
+  faces below y ≈ 740 in the last scene).
+  Comments drive reach: make it easy to answer with two concrete options in the voiceover.
+- **SIGN-OFF (user request 2026-12-08), every video:** the last spoken line tells viewers to comment their
+  ideas and follow to get them featured, e.g. "Lava or a tornado? Comment your idea and *follow*... it
+  might get featured." (fits in ~3–4 s; keep the whole video inside the growth-mode length). Featured
+  ideas come from requests.md, so the promise is real: credit the viewer when their idea is made.
 - **Sound design**: synthesized SFX on every beat (sfx.py via mix.py) — whoosh on cuts, pop on keywords,
   riser → impact on the twist, plus a few comedic beats (boing/tick/sparkle) per episode.
 

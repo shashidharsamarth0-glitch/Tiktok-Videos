@@ -104,3 +104,17 @@ popsci.com "How long would it take Santa to deliver presents" (2012) + smithsoni
   Other writers give much higher speeds → hedged ("one physicist", "about").
 - Opener line "This man is on fire... and he's still delivering socks." Twist: posted Dec 8 → buddy: "it's December eighth."
   CTA: flying reindeer or Santa on Mars. Tags: #whatif #fyp #christmas #science #santa #physics.
+
+## 2026-12-09 (quick refresh; 12-07/12-08 notes still valid)
+Sources: virlo.ai/trends/2026-12 (data as of Dec 8), weather.gov/safety/tornado-during, weather.gov/oun/efscale,
+wikipedia/wikiwand "Debris fallout" (Hackleburg–Phil Campbell EF5 2011: photo carried ~219 mi to Lenoir City TN, longest known;
+1915 cancelled check ~210 mi), cdc.gov tornado safety.
+- Trends: couple montages, nostalgic POV, "Boom Clap confetti pop", outfit styling; still no science/what-if trend in the
+  top lists → viewer requests + evergreen curiosity keep winning; 3–5 tags (1–2 broad + niche).
+- Topic = oldest open viewer request ("Tornado", reply to the avalanche CTA — the CTA→comment→episode loop works).
+  Facts: EF5 = gusts over 200 mph (estimated from damage); typical warning ≈ 10 min (said "about"); NWS: sturdy building
+  first; cars/sheds/mobile homes unsafe; no shelter → get low in a ditch, cover your head; flying debris is the main danger.
+- Opener line "This man is face-down in a ditch... and his selfie is flying to another state." (true flash-forward → twist).
+  New looks: stormy green-grey plains + animated low-poly funnel; sunny porch for the twist. Twist: selfie lands on the
+  buddy's face two states away, "Bro... you look great." CTA: volcano or tsunami (+ comment/follow sign-off).
+- Tags: #whatif #fyp #tornado #tornadosafety #science; caption adds the real safety order (building first, ditch last).

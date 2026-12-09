@@ -6,9 +6,9 @@ WebSearch and hedge where the record is disputed. Credit the viewer in the capti
 and add the date + video file.
 
 ## Open
-- [ ] 2026-12-08 — What if you got caught in a tornado? (comment "Tornado" on the avalanche video, replying to its "Quicksand or a tornado?" CTA; the handle came through only as "@⃟", so credit as "a viewer" unless the real handle turns up)
 
 ## Done
+- [x] 2026-12-09 — What if you got caught in a tornado? (comment "Tornado" on the avalanche video; handle came through only as "@⃟", credited as "a viewer") → videos/2026-12-09-tornado.mp4
 - [x] 2026-12-07 — What if you got caught in an avalanche? (@ava, "do avalanche because it sounds like ava") → videos/2026-12-07-avalanche.mp4
 - [x] 2026-12-06 — What if you fell through a frozen lake? (@ava, "frozen lake") → made for the user's MANUAL post (not scheduled, not in videos/)
 - [x] 2026-12-04 — What if you grew back to normal size — from a bacterium to human? (a viewer, "Back to normal"; handle came through only as "@." so credited as "a viewer") → videos/2026-12-04-back-to-normal.mp4

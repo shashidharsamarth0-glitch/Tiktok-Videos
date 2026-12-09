@@ -6,7 +6,7 @@ WebSearch and hedge where the record is disputed. Credit the viewer in the capti
 and add the date + video file.
 
 ## Open
-(none — add new viewer requests here)
+- [ ] 2026-12-08 — What if you got caught in a tornado? (comment "Tornado" on the avalanche video, replying to its "Quicksand or a tornado?" CTA; the handle came through only as "@⃟", so credit as "a viewer" unless the real handle turns up)
 
 ## Done
 - [x] 2026-12-07 — What if you got caught in an avalanche? (@ava, "do avalanche because it sounds like ava") → videos/2026-12-07-avalanche.mp4

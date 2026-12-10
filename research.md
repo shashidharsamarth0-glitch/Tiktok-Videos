@@ -118,3 +118,16 @@ wikipedia/wikiwand "Debris fallout" (Hackleburg–Phil Campbell EF5 2011: photo 
   New looks: stormy green-grey plains + animated low-poly funnel; sunny porch for the twist. Twist: selfie lands on the
   buddy's face two states away, "Bro... you look great." CTA: volcano or tsunami (+ comment/follow sign-off).
 - Tags: #whatif #fyp #tornado #tornadosafety #science; caption adds the real safety order (building first, ditch last).
+
+## 2026-12-10 (quick refresh; 12-07 → 12-09 notes still valid)
+Sources: virlo.ai/trends/2026-12 (data as of Dec 10), livescience.com "How long could a person survive in space without a spacesuit?"
+(ESA's Stefaan de Mey), scientificamerican.com "Survival in space unprotected is possible--briefly".
+- Trends: top 10 unchanged in kind (couple montages, partying-POV, nostalgic POV, confetti pop, outfit styling); still no
+  science/what-if trend → evergreen curiosity. No open viewer requests. After 3 Earth/weather/holiday episodes, switched to
+  space / human body (last space episode was Nov 29) — "space without a suit" has strong evergreen search interest.
+- Facts: unconscious in ~10–15 s; exhale (held breath expands, can rupture lungs); saliva boils at body temp in vacuum;
+  body swells but skin holds (no exploding); freezing is slow (no air to carry heat); quick repressurization → likely survivable.
+- Opener line "This man is in space in flip-flops... chasing a mug." Twist: buddy yanks him back in; the rescued cocoa
+  "boiled... and froze" (water in vacuum boils, evaporative cooling freezes the rest). CTA: Mars or the Moon.
+- Tags: #whatif #fyp #space #science #astronaut; caption keyword phrase "what happens to your body in space".
+- Technique: big Earth limb as a 2D fx.Planet layer behind the 3D set (a 3D Earth sphere looked like a flat floor).

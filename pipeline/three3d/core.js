@@ -162,6 +162,10 @@ function pose(C, name, t, opt = {}) {
   if (name === "swim") { // freestyle windmill arms + flutter kick (swimming in water, sand, avalanche snow...)
     const s = t * 8; A[0].rotation.set(-s, 0, -0.25); A[1].rotation.set(-s - Math.PI, 0, 0.25);
     L[0].rotation.x = 0.45 * Math.sin(t * 14); L[1].rotation.x = -0.45 * Math.sin(t * 14); C.head.rotation.x = -0.2; }
+  if (name === "pointup") { // one arm straight up at the sky (pointing at someone high above), other arm on the hip
+    out(0, 0.5); A[0].rotation.x = 0.3; A[1].rotation.set(-0.25, 0, 2.85 + 0.06 * Math.sin(t * 6)); C.head.rotation.x = -0.3; }
+  if (name === "phone") { // looking down at a phone held in front of the chest (attach the phone to C.arms[1])
+    out(0, 0.12); A[1].rotation.set(-1.05, 0, 0.35); C.head.rotation.x = 0.35; }
   C.root.position.y = (opt.y || 0) + bob;
   if (opt.shiver) { C.torso.rotation.z = Math.sin(t * 61) * 0.035 * opt.shiver; C.head.rotation.y = Math.sin(t * 47) * 0.04 * opt.shiver; }
 }

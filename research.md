@@ -131,3 +131,19 @@ Sources: virlo.ai/trends/2026-12 (data as of Dec 10), livescience.com "How long 
   "boiled... and froze" (water in vacuum boils, evaporative cooling freezes the rest). CTA: Mars or the Moon.
 - Tags: #whatif #fyp #space #science #astronaut; caption keyword phrase "what happens to your body in space".
 - Technique: big Earth limb as a 2D fx.Planet layer behind the 3D set (a 3D Earth sphere looked like a flat floor).
+
+## 2026-12-11 (quick refresh; 12-07 → 12-10 notes still valid)
+Sources: virlo.ai/trends/2026-12 (data as of Dec 11), scientificamerican.com "Could a penny dropped off a skyscraper kill you?"
+(UVA physicist Louis Bloomfield: wind tunnel + balloon tests), livescience.com/18832-penny-dropped-skyscraper, howstuffworks.
+- Trends: top 10 still couple montages, partying POV, nostalgic POV, confetti pop, outfit styling; no science/what-if trend
+  → evergreen curiosity. No open viewer requests. After space/human body (12-10) and 3 weather/holiday runs, switched to
+  everyday physics / myth-busting with a NEW look (sunny city street + skyscraper roof with the city far below).
+- "Penny off a skyscraper" is one of the most-searched physics myths (many explainer pages, steady evergreen interest).
+  Facts: a penny tumbles/flutters and tops out ≈ 25 mph within ~50 ft; feels like a light flick; in a vacuum the same drop
+  would hit ≈ 200 mph (Sci Am: 208); pens can fall nose-first like darts and are the real hazard (no speed spoken).
+- Opener line "This man just took a penny from a skyscraper to the face... and he's mad it's only one cent."
+  Gags: HUD "Air: Exists / rude", a pigeon overtakes the penny. Twist: buddy drops his PEN next → "run", pen clatters where he stood.
+  CTA: bowling ball or water balloon (+ comment/follow sign-off).
+- Tags: #whatif #fyp #physics #science #terminalvelocity; caption keyword phrase "penny from a skyscraper myth".
+- Technique: canvas-texture window grids (facadeTex) make cheap, readable skyscrapers; sentence_t only counts SENTENCES —
+  a mid-sentence cue ("... run.") needs its own offset from the phrase timings.

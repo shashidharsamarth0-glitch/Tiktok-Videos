@@ -147,3 +147,19 @@ Sources: virlo.ai/trends/2026-12 (data as of Dec 11), scientificamerican.com "Co
 - Tags: #whatif #fyp #physics #science #terminalvelocity; caption keyword phrase "penny from a skyscraper myth".
 - Technique: canvas-texture window grids (facadeTex) make cheap, readable skyscrapers; sentence_t only counts SENTENCES —
   a mid-sentence cue ("... run.") needs its own offset from the phrase timings.
+
+## 2026-12-14 (quick refresh; 12-07 → 12-11 notes still valid)
+Sources: virlo.ai/trends/2026-12 (data as of Dec 14), en.wikipedia.org/wiki/High-rise_syndrome + Cat_righting_reflex,
+catster.com/guides/how-do-cats-survive-long-falls (cat ≈ 60 mph vs human ≈ 120 mph terminal velocity),
+straightdope bowling-ball thread (no measured value; ~195 mph = no-air estimate) + own drag estimate.
+- Trends: top lists still couple montages, partying POV, nostalgic POV; CAT trends active this month ("My Moon My Meow"
+  cat, "Reaching Out to Touch a Stranger" cat) → a cat episode rides an active niche. Still no science/what-if trend.
+- Topic = oldest open viewer request (@gillavanillaa, "bowling ball but make him a cat so he has 9 lives", reply to the
+  penny CTA — 2nd CTA→comment→episode loop in a row). Sequel to the penny video (same city sets).
+  Facts: bowling ball ~7 kg / 22 cm, Cd ≈ 0.47 → terminal ≈ 80 m/s (≈180 mph); from ~400 m ≈ 150 mph (said "roughly").
+  Cats: righting reflex, then legs spread horizontally (more drag), terminal ≈ 60 mph vs ≈ 120 mph for a person. Higher-falls-
+  hurt-less claim skipped (survivorship bias); real falls still injure cats → "weirdly good at this" + window-safety note in caption.
+- Opener line "This cat has nine lives... and he's about to lose one to a bowling ball." HUD running gag = LIVES 9 → 8.
+  New look: the hero as a ginger cat (makeCat in core.js: glasses + red shorts), poof cloud + ghost-cat-with-halo "bye!",
+  over-the-edge vertigo shot. Twist: lands perfectly... buddy drops ball #2. CTA: piano or an anvil (+ comment/follow sign-off).
+- Tags: #whatif #fyp #cat #physics #science; caption keyword phrase "do cats always land on their feet".

@@ -108,14 +108,94 @@ function makeChar(o) {
     mk(new THREE.CylinderGeometry(0.095, 0.095, 0.01, 12), mat(0x6b3a22), C.mug, [0, 0.15, 0]); C.mug.visible = false; }
   return C;
 }
+// Cartoon cat with the SAME rig as makeChar (root/torso/head/arms/legs/pupils/brows/mouth), so pose(), face(),
+// look() and anchors() all work on it. Upright chibi cat: big head, ears, muzzle, whiskers, striped tail (C.tail
+// segments: wag with catTail), optional round glasses + shorts (the hero turned into a cat), C.spikes = frazzled fur.
+function makeCat(o) {
+  const C = { root: new THREE.Group(), m: {}, cat: true };
+  const fur = mat(o.fur), belly = mat(o.belly), stripe = mat(o.stripe), pink = mat(0xf29aa6);
+  C.m.skin = fur; C.m.hair = stripe; C.skin0 = new THREE.Color(o.fur); C.hair0 = new THREE.Color(o.stripe);
+  const hipsY = 0.42; C.hipsY = hipsY; C.legs = []; C.toes = [];
+  for (const s of [-1, 1]) {
+    const p = grp(C.root, [s * 0.21, hipsY, 0.02]); C.legs.push(p);
+    mk(new THREE.SphereGeometry(0.2, 10, 8), fur, p, [0, -0.12, 0], [0, 0, 0], [1, 1.2, 1.25]);
+    C.toes.push(mk(new THREE.SphereGeometry(0.13, 10, 8), belly, p, [0, -0.35, 0.1], [0, 0, 0], [1, 0.55, 1.5]));
+  }
+  if (o.shorts) mk(new THREE.CylinderGeometry(0.37, 0.4, 0.26, 10), mat(o.shorts), C.root, [0, hipsY + 0.03, 0]);
+  const torso = grp(C.root, [0, hipsY, 0]); C.torso = torso;
+  mk(new THREE.SphereGeometry(0.4, 12, 10), fur, torso, [0, 0.3, 0], [0, 0, 0], [0.95, 1.05, 0.85]);
+  mk(new THREE.SphereGeometry(0.3, 12, 10), belly, torso, [0, 0.3, 0.17], [0, 0, 0], [0.85, 1.0, 0.55]);
+  for (let i = 0; i < 3; i++) mk(new THREE.BoxGeometry(0.5, 0.05, 0.3), stripe, torso, [0, 0.18 + i * 0.16, -0.2], [0.3, 0, 0], [1, 1, 1], false);
+  C.arms = [];
+  for (const s of [-1, 1]) {
+    const p = grp(torso, [s * 0.3, 0.52, 0.05]); C.arms.push(p);
+    mk(new THREE.CylinderGeometry(0.08, 0.075, 0.4, 7), fur, p, [0, -0.19, 0]);
+    mk(new THREE.IcosahedronGeometry(0.1, 1), belly, p, [0, -0.41, 0]);
+  }
+  // tail: chain of segments rising behind
+  C.tail = []; let prev = grp(torso, [0, 0.08, -0.3]); prev.rotation.x = -1.0;
+  for (let i = 0; i < 7; i++) { const g = grp(prev, [0, i ? 0.13 : 0, 0]); C.tail.push(g);
+    mk(new THREE.SphereGeometry(0.085 - i * 0.004, 8, 6), i % 2 && i > 3 ? stripe : fur, g, [0, 0.07, 0], [0, 0, 0], [1, 1.3, 1]); prev = g; }
+  const head = grp(torso, [0, 0.62, 0]); C.head = head;
+  mk(new THREE.IcosahedronGeometry(0.5, 1), fur, head, [0, 0.42, 0], [0, 0, 0], [1.1, 0.92, 0.92]);
+  mk(new THREE.SphereGeometry(0.2, 12, 10), belly, head, [0, 0.25, 0.36], [0, 0, 0], [1.35, 0.85, 0.75]);
+  const nose = mk(new THREE.SphereGeometry(0.055, 10, 8), pink.clone(), head, [0, 0.33, 0.5], [0, 0, 0], [1.2, 0.8, 0.8]); C.nose = nose; C.nose0 = new THREE.Color(0xf29aa6);
+  C.icicles = [];
+  for (const s of [-1, 1]) {
+    mk(new THREE.ConeGeometry(0.17, 0.34, 4), fur, head, [s * 0.32, 0.86, -0.02], [0, Math.PI / 4, -s * 0.38]);
+    mk(new THREE.ConeGeometry(0.1, 0.22, 4), pink, head, [s * 0.31, 0.84, 0.05], [0, Math.PI / 4, -s * 0.38], [1, 1, 1], false);
+    for (let k = 0; k < 3; k++) mk(new THREE.BoxGeometry(0.34, 0.012, 0.012), mat(0x3a2a22), head, [s * 0.4, 0.24 + (k - 1) * 0.05, 0.42], [0, 0, s * (k - 1) * 0.16], [1, 1, 1], false);
+  }
+  for (let i = -1; i <= 1; i++) mk(new THREE.BoxGeometry(0.05, 0.17, 0.06), stripe, head, [i * 0.11, 0.8, 0.3], [-0.5, 0, i * -0.2], [1, 1, 1], false);
+  C.pupils = []; C.brows = [];
+  const eyeW = mat(0xffffff, { roughness: 0.3, flatShading: false }), eyeK = mat(0x111118, { roughness: 0.2, flatShading: false });
+  for (const s of [-1, 1]) {
+    mk(new THREE.SphereGeometry(0.14, 16, 12), eyeW, head, [s * 0.17, 0.5, 0.37], [0, 0, 0], [1, 1.15, 0.7], false);
+    C.pupils.push(mk(new THREE.SphereGeometry(0.065, 12, 10), eyeK, head, [s * 0.17, 0.5, 0.465], [0, 0, 0], [1, 1, 0.6], false));
+    C.brows.push(mk(new THREE.BoxGeometry(0.17, 0.035, 0.04), stripe, head, [s * 0.17, 0.7, 0.42]));
+  }
+  if (o.glasses) {
+    const gm = mat(0x1d1d24, { flatShading: false });
+    C.m.lens = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.08, roughness: 0.1 });
+    for (const s of [-1, 1]) { mk(new THREE.TorusGeometry(0.16, 0.02, 6, 18), gm, head, [s * 0.17, 0.5, 0.48], [0, 0, 0], [1, 1, 1], false);
+      mk(new THREE.CircleGeometry(0.155, 18), C.m.lens, head, [s * 0.17, 0.5, 0.485], [0, 0, 0], [1, 1, 1], false); }
+    mk(new THREE.BoxGeometry(0.06, 0.02, 0.02), gm, head, [0, 0.52, 0.49]);
+  }
+  const mk0 = mat(0x2a0f12, { flatShading: false }); C.mouth = {};
+  C.mouth.o = mk(new THREE.SphereGeometry(0.08, 14, 10), mk0, head, [0, 0.18, 0.5], [0, 0, 0], [1, 1.15, 0.45], false);
+  C.mouth.smile = mk(new THREE.TorusGeometry(0.09, 0.022, 6, 14, Math.PI), mk0, head, [0, 0.23, 0.51], [0, 0, Math.PI], [1, 1, 1], false);
+  C.mouth.sad = mk(new THREE.TorusGeometry(0.08, 0.022, 6, 14, Math.PI), mk0, head, [0, 0.15, 0.51], [0, 0, 0], [1, 1, 1], false);
+  C.mouth.flat = mk(new THREE.BoxGeometry(0.15, 0.025, 0.03), mk0, head, [0, 0.19, 0.51], [0, 0, 0], [1, 1, 1], false);
+  for (const s of [-1, 1]) mk(new THREE.CircleGeometry(0.07, 12), new THREE.MeshBasicMaterial({ color: 0xff8a8a, transparent: true, opacity: 0.45 }), head, [s * 0.33, 0.33, 0.41], [0, s * 0.5, 0], [1, 0.7, 1], false);
+  // frazzled fur (after a near miss): spikes all over the head + body, hidden by default
+  C.spikes = grp(C.root); C.spikes.visible = false;
+  for (let i = 0; i < 22; i++) { const a = i * 2.4, b = (i % 7) / 7 * Math.PI * 0.9 + 0.1, onHead = i < 13;
+    const c = onHead ? new THREE.Vector3(0, hipsY + 0.62 + 0.42, 0) : new THREE.Vector3(0, hipsY + 0.3, 0), r = onHead ? 0.48 : 0.36;
+    const d = new THREE.Vector3(Math.sin(b) * Math.cos(a), Math.cos(b), Math.sin(b) * Math.sin(a) * 0.8);
+    if (d.z > 0.5 && onHead && d.y < 0.6) continue;
+    const sp = mk(new THREE.ConeGeometry(0.06, 0.24, 4), fur, C.spikes, c.clone().addScaledVector(d, r + 0.08).toArray());
+    sp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); }
+  return C;
+}
+function catTail(C, t, amp = 0.25, sp = 3) { C.tail.forEach((g, i) => { g.rotation.x = -0.18 + amp * 0.3 * Math.sin(t * sp + i * 0.6); g.rotation.z = amp * Math.sin(t * sp - i * 0.5); }); }
+// make any character a translucent "ghost" (lost a life, haunting...) — call once on a fresh makeChar/makeCat
+function ghostify(C, color = 0xdff2ff) {
+  const gm = new THREE.MeshStandardMaterial({ color, emissive: 0x8fc8ff, emissiveIntensity: 0.45, transparent: true, opacity: 0.55, depthWrite: false, roughness: 0.6 });
+  C.root.traverse(o => { if (o.isMesh && !C.pupils.includes(o)) { o.material = gm; o.castShadow = false; } }); C.m.ghost = gm;
+  C.halo = mk(new THREE.TorusGeometry(0.3, 0.04, 8, 24), mat(0xffd84a, { emissive: 0xffc020, emissiveIntensity: 0.9 }), C.head, [0, 1.02, -0.05], [Math.PI / 2, 0, 0], [1, 1, 1], false);
+  return C;
+}
+const CAT_HERO_LOOK = { fur: 0xe8893a, belly: 0xfbf3e6, stripe: 0xb4561c, shorts: 0xe23b3b, glasses: true };   // the hero as a ginger cat
+
 function face(C, f, T) {
   for (const k in C.mouth) C.mouth[k].visible = false;
-  const m = { happy: "smile", smug: "smile", shock: "o", scared: "o", sad: "sad", neutral: "flat" }[f] || "flat";
+  const m = { happy: "smile", smug: "smile", shock: "o", scared: "o", sad: "sad", neutral: "flat", angry: "sad" }[f] || "flat";
   C.mouth[m].visible = true;
   C.mouth.o.scale.set(f === "scared" ? 0.7 : 1, f === "scared" ? 0.8 : 1.15 + 0.08 * Math.sin(T * 9), 0.45);
   C.mouth.smile.scale.set(f === "smug" ? 0.75 : 1, f === "smug" ? 0.6 : 1, 1); C.mouth.smile.position.x = f === "smug" ? 0.05 : 0;
   const br = { happy: [0.72, 0], smug: [0.7, -0.25], shock: [0.79, 0], scared: [0.74, 0.35], sad: [0.69, 0.3], neutral: [0.7, 0] }[f] || [0.7, 0];
-  C.brows.forEach((b, i) => { const s = i ? 1 : -1; b.position.y = br[0]; b.rotation.z = f === "smug" ? (i ? -0.25 : 0.05) : -s * br[1]; });
+  C.brows.forEach((b, i) => { const s = i ? 1 : -1; b.position.y = br[0]; b.rotation.z = f === "smug" ? (i ? -0.25 : 0.05) : -s * br[1];
+    if (f === "angry") { b.position.y = 0.66; b.rotation.z = s * 0.38; } });
   const big = f === "shock" ? 1.2 : f === "scared" ? 0.85 : 1;
   C.pupils.forEach(p => p.scale.set(big, big, 0.6));
 }
@@ -166,6 +246,13 @@ function pose(C, name, t, opt = {}) {
     out(0, 0.5); A[0].rotation.x = 0.3; A[1].rotation.set(-0.25, 0, 2.85 + 0.06 * Math.sin(t * 6)); C.head.rotation.x = -0.3; }
   if (name === "phone") { // looking down at a phone held in front of the chest (attach the phone to C.arms[1])
     out(0, 0.12); A[1].rotation.set(-1.05, 0, 0.35); C.head.rotation.x = 0.35; }
+  if (name === "lick") { // grooming: one paw raised to the mouth, head tilted into it (cats; works for people too)
+    out(0, 0.12); A[1].rotation.set(-2.05, 0, 0.55 + 0.08 * Math.sin(t * 10)); C.head.rotation.set(0.12, -0.15, -0.18 + 0.05 * Math.sin(t * 10)); }
+  if (name === "hold") { // both arms forward, holding something big in front of the chest (a ball, a box)
+    A[0].rotation.set(-1.4, 0, 0.3); A[1].rotation.set(-1.4, 0, -0.3); C.head.rotation.x = 0.15; }
+  if (name === "land") { // knees bent, arms forward/out for balance (landing a jump or a fall)
+    L[0].rotation.x = -0.45; L[1].rotation.x = -0.45; C.torso.rotation.x = 0.3; C.head.rotation.x = -0.25;
+    A[0].rotation.set(-0.7, 0, -0.6); A[1].rotation.set(-0.7, 0, 0.6); bob = -0.12; }
   C.root.position.y = (opt.y || 0) + bob;
   if (opt.shiver) { C.torso.rotation.z = Math.sin(t * 61) * 0.035 * opt.shiver; C.head.rotation.y = Math.sin(t * 47) * 0.04 * opt.shiver; }
 }

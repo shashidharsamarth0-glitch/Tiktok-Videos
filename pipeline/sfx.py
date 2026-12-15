@@ -60,8 +60,16 @@ def boing():  # comedic beat
     fr = 220 + 120 * np.sin(2 * np.pi * 9 * t) * np.exp(-t * 4)
     return np.sin(2 * np.pi * np.cumsum(fr) / SR) * np.exp(-t * 5) * 0.45
 
-KINDS = {"whoosh": whoosh, "pop": pop, "tick": tick, "sparkle": sparkle, "riser": riser, "impact": impact, "boing": boing}
-GAIN = {"whoosh": 0.55, "pop": 0.32, "tick": 0.25, "sparkle": 0.35, "riser": 0.5, "impact": 0.8, "boing": 0.45}
+def clang():  # dropped piano: low thud + smashed cluster chord ringing out
+    t = _t(1.3); out = np.zeros(len(t)); r = np.random.default_rng(3)
+    for f in (55, 58.3, 87.3, 92.5, 130.8, 138.6, 185, 196, 277.2, 311.1, 415.3):
+        for h in (1, 2, 3): out += np.sin(2 * np.pi * f * h * (1 + 0.0004 * h * h) * t + r.random() * 6) * np.exp(-t * (2.5 + h * 1.5)) / h * 0.12
+    return out * np.clip(t / 0.002, 0, 1) + impact_thud(t)
+
+def impact_thud(t): return np.sin(2 * np.pi * np.cumsum(80 - 40 * np.minimum(t / 0.2, 1)) / SR) * np.exp(-t * 8) * 0.7
+
+KINDS = {"clang": clang, "whoosh": whoosh, "pop": pop, "tick": tick, "sparkle": sparkle, "riser": riser, "impact": impact, "boing": boing}
+GAIN = {"clang": 0.85, "whoosh": 0.55, "pop": 0.32, "tick": 0.25, "sparkle": 0.35, "riser": 0.5, "impact": 0.8, "boing": 0.45}
 
 def events(meta, script_module=None):
     """Auto SFX timeline from timing.json (+ optional episode extras)."""

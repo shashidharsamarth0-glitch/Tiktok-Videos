@@ -163,3 +163,18 @@ straightdope bowling-ball thread (no measured value; ~195 mph = no-air estimate)
   New look: the hero as a ginger cat (makeCat in core.js: glasses + red shorts), poof cloud + ghost-cat-with-halo "bye!",
   over-the-edge vertigo shot. Twist: lands perfectly... buddy drops ball #2. CTA: piano or an anvil (+ comment/follow sign-off).
 - Tags: #whatif #fyp #cat #physics #science; caption keyword phrase "do cats always land on their feet".
+
+## 2026-12-15 (quick refresh; 12-10 → 12-14 notes still valid)
+Sources: virlo.ai/trends/2026-12 (data as of Dec 15), opus.pro/blog/anatomy-of-a-viral-tiktok-2026, hireahelper.com piano weights,
+au.yamaha.com "6000 parts, 230 strings, 18 tonnes of tension".
+- Trends: couple montage / partying POV / confetti pop now fading, "The Night We Met" nostalgic POV peaking; three CAT trends still
+  listed (wizard cat typing, My Moon My Meow, reaching cat). No science/what-if or piano trend → the cat saga rides the active niche.
+- OpusClip (vendor data, correlational): recommends 30–45 s, animated burned-in captions, outcome-first hooks beat story setups
+  → matches our flash-forward opener + 25–40 s. It also favours more hashtags; we keep 3–6.
+- Topic = oldest open viewer request (@gillavanillaa; 3rd CTA→comment→episode loop in a row). Facts: studio upright 400–500 lb,
+  full-size 600–800 lb; NO measured falling-piano speed found → own drag estimate (230–300 kg, Cd 1.05–1.3) ≈ 85–140 mph, broadside
+  ≈ 90–110 → said "maybe a hundred" + HUD "estimated"; ≈ 230 kJ ≈ a 1.5 t car at ~40 mph; ~230 strings, ~18 tonnes tension.
+- Opener line "This cat is about to catch a falling piano... with his bare paws." Twist: buddy drops the bench, it lands perfectly.
+  CTA: elephant or a whale. Tags: #whatif #fyp #cat #piano #physics #science.
+- Technique: same city sets at night (emissiveMap windows, additive spotlight cone); core.js gained makePiano/playKeys, stretchArms and
+  poses catch/play/shove; sfx.py gained "clang"; the music bed itself becomes the cat's piano tune.

@@ -250,12 +250,21 @@ function pose(C, name, t, opt = {}) {
     out(0, 0.12); A[1].rotation.set(-2.05, 0, 0.55 + 0.08 * Math.sin(t * 10)); C.head.rotation.set(0.12, -0.15, -0.18 + 0.05 * Math.sin(t * 10)); }
   if (name === "hold") { // both arms forward, holding something big in front of the chest (a ball, a box)
     A[0].rotation.set(-1.4, 0, 0.3); A[1].rotation.set(-1.4, 0, -0.3); C.head.rotation.x = 0.15; }
+  if (name === "catch") { // both arms straight up, palms flat, holding something heavy overhead (pair with stretchArms for short cat arms)
+    const s = Math.sin(t * 23) * 0.03 * (opt.k === undefined ? 1 : opt.k); A[0].rotation.z = -2.72 + s; A[1].rotation.z = 2.72 + s; L[0].rotation.z = -0.2; L[1].rotation.z = 0.2; }
+  if (name === "play") { // playing a keyboard in front of the chest: forearms forward, paws alternating, head bobbing to the beat
+    const s = t * 13; A[0].rotation.set(-1.35 + 0.2 * Math.max(0, Math.sin(s)), 0, -0.12 + 0.18 * Math.sin(t * 2.3)); A[1].rotation.set(-1.35 + 0.2 * Math.max(0, Math.sin(s + 2.2)), 0, 0.12 + 0.18 * Math.sin(t * 2.9));
+    C.head.rotation.z = 0.1 * Math.sin(t * 6.5); C.head.rotation.x = 0.06 * Math.sin(t * 13); C.torso.rotation.z = 0.05 * Math.sin(t * 6.5); }
+  if (name === "shove") { // leaning in, both arms straight forward, pushing something heavy
+    A[0].rotation.set(-1.5, 0, 0.1); A[1].rotation.set(-1.5, 0, -0.1); C.torso.rotation.x = 0.38; C.head.rotation.x = -0.25; const s = Math.sin(t * 6); L[0].rotation.x = 0.35 * s; L[1].rotation.x = -0.35 * s; }
   if (name === "land") { // knees bent, arms forward/out for balance (landing a jump or a fall)
     L[0].rotation.x = -0.45; L[1].rotation.x = -0.45; C.torso.rotation.x = 0.3; C.head.rotation.x = -0.25;
     A[0].rotation.set(-0.7, 0, -0.6); A[1].rotation.set(-0.7, 0, 0.6); bob = -0.12; }
   C.root.position.y = (opt.y || 0) + bob;
   if (opt.shiver) { C.torso.rotation.z = Math.sin(t * 61) * 0.035 * opt.shiver; C.head.rotation.y = Math.sin(t * 47) * 0.04 * opt.shiver; }
 }
+// cartoon rubber arms: k = length factor (1 = normal); hands keep their size. Call after pose().
+function stretchArms(C, k) { C.arms.forEach(a => { a.scale.set(1, k, 1); a.children.forEach(h => { if (h.geometry.type === "IcosahedronGeometry") h.scale.y = 1 / k; }); }); }
 function frost(C, k) { // skin goes blue-ish, hair/brows frost white, nose red
   C.m.skin.color.copy(C.skin0).lerp(new THREE.Color(0x9cc4ff), k * 0.55);
   C.m.hair.color.copy(C.hair0).lerp(new THREE.Color(0xf4f8ff), k * 0.6);
@@ -294,3 +303,19 @@ window.renderAt = (id, lt, T, sents, dur) => {
   R.render(EP.sceneFor(id), cam);
   a.interior = !!EP.interior(id); return a;
 };
+
+// upright piano (origin = floor centre of the footprint, keyboard side faces +z, w 2.2 x h 1.75 x d 0.95). g.keys = white keys (press with rotation.x)
+function makePiano(parent, o = {}) {
+  const g = grp(parent), w = o.w || 2.2, wood = mat(o.wood || 0x8a3f22, { roughness: 0.45, flatShading: false, emissive: 0x2a0f06, emissiveIntensity: 0.5 }), dark = mat(0x5a2612, { roughness: 0.5 }), gold = mat(0xf0c04a, { roughness: 0.3, metalness: 0.3, emissive: 0x604000, emissiveIntensity: 0.4 });
+  const B = (x, y, z, sx, sy, sz, m, r) => mk(new THREE.BoxGeometry(sx, sy, sz), m, g, [x, y, z], r || [0, 0, 0]);
+  B(0, 0.87, -0.2, w, 1.7, 0.5, wood); B(0, 1.74, -0.17, w + 0.1, 0.08, 0.62, dark); B(0, 0.04, -0.15, w + 0.06, 0.1, 0.64, dark);
+  B(0, 0.7, 0.24, w, 0.14, 0.5, wood); for (const s of [-1, 1]) { B(s * (w / 2 - 0.06), 0.83, 0.24, 0.12, 0.16, 0.5, wood); B(s * (w / 2 - 0.1), 0.32, 0.4, 0.14, 0.64, 0.14, dark); }
+  B(0, 1.38, 0.055, w * 0.8, 0.42, 0.02, dark); B(0, 0.34, 0.055, w * 0.8, 0.4, 0.02, dark);
+  B(0, 1.12, 0.12, w * 0.55, 0.04, 0.12, gold); for (const s of [-1, 0, 1]) B(s * 0.12, 0.1, 0.12, 0.07, 0.03, 0.16, gold);
+  B(-0.2, 1.33, 0.1, 0.36, 0.42, 0.012, mat(0xfaf4e6), [-0.12, 0, 0]); B(0.2, 1.33, 0.1, 0.36, 0.42, 0.012, mat(0xfaf4e6), [-0.12, 0, 0]);
+  const n = 21, kw = (w - 0.28) / n; g.keys = [];
+  for (let i = 0; i < n; i++) { const k = grp(g, [-(w - 0.28) / 2 + kw * (i + 0.5), 0.8, 0.06]); mk(new THREE.BoxGeometry(kw * 0.9, 0.05, 0.38), mat(0xfffdf4, { emissive: 0x555148, emissiveIntensity: 0.5 }), k, [0, 0, 0.21]); g.keys.push(k);
+    if (![2, 6].includes(i % 7) && i < n - 1) mk(new THREE.BoxGeometry(kw * 0.55, 0.05, 0.22), mat(0x15151a), g, [-(w - 0.28) / 2 + kw * (i + 1), 0.85, 0.17]); }
+  return g;
+}
+function playKeys(P, t) { P.keys.forEach((k, i) => { k.rotation.x = Math.sin(t * 13 + i * 2.4) > 0.82 ? 0.1 : 0; }); }

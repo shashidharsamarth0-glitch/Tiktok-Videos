@@ -68,8 +68,19 @@ def clang():  # dropped piano: low thud + smashed cluster chord ringing out
 
 def impact_thud(t): return np.sin(2 * np.pi * np.cumsum(80 - 40 * np.minimum(t / 0.2, 1)) / SR) * np.exp(-t * 8) * 0.7
 
-KINDS = {"clang": clang, "whoosh": whoosh, "pop": pop, "tick": tick, "sparkle": sparkle, "riser": riser, "impact": impact, "boing": boing}
-GAIN = {"clang": 0.85, "whoosh": 0.55, "pop": 0.32, "tick": 0.25, "sparkle": 0.35, "riser": 0.5, "impact": 0.8, "boing": 0.45}
+def splash():  # big wet burst + droplets pattering
+    t = _t(1.2); n = np.random.default_rng(11).normal(0, 1, len(t)); out = (_lowpass(n, 3) - _lowpass(n, 60)) * np.clip(t / 0.02, 0, 1) * np.exp(-t * 4.5) * 0.9
+    r = np.random.default_rng(12)
+    for _ in range(26):
+        i = int((0.25 + r.random() * 0.7) * SR); u = _t(0.05); f = 900 + r.random() * 1600; out[i:i + len(u)] += np.sin(2 * np.pi * f * (1 + 4 * u) * u) * np.exp(-u * 90) * 0.18
+    return out
+
+def whale():  # falling whale-song moan
+    t = _t(1.3); f = 420 - 250 * (t / 1.3) ** 0.8 + 9 * np.sin(2 * np.pi * 6 * t); p = 2 * np.pi * np.cumsum(f) / SR
+    return (np.sin(p) + 0.5 * np.sin(2 * p) + 0.25 * np.sin(3 * p)) * np.clip(t / 0.12, 0, 1) * np.clip((1.3 - t) / 0.4, 0, 1) * 0.4
+
+KINDS = {"splash": splash, "whale": whale, "clang": clang, "whoosh": whoosh, "pop": pop, "tick": tick, "sparkle": sparkle, "riser": riser, "impact": impact, "boing": boing}
+GAIN = {"splash": 0.75, "whale": 0.4, "clang": 0.85, "whoosh": 0.55, "pop": 0.32, "tick": 0.25, "sparkle": 0.35, "riser": 0.5, "impact": 0.8, "boing": 0.45}
 
 def events(meta, script_module=None):
     """Auto SFX timeline from timing.json (+ optional episode extras)."""

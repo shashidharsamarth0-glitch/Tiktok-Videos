@@ -319,3 +319,46 @@ function makePiano(parent, o = {}) {
   return g;
 }
 function playKeys(P, t) { P.keys.forEach((k, i) => { k.rotation.x = Math.sin(t * 13 + i * 2.4) > 0.82 ? 0.1 : 0; }); }
+
+// cartoon humpback (origin = body centre, head +z, ~8.6 long, belly at y ≈ -1.6). Use whaleFace(W, mood) + whaleSwim(W, t). W.blow = blowhole marker
+function makeWhale(parent, o = {}) {
+  const g = grp(parent), Wh = { root: g, eyes: [], pupils: [], fins: [] }; g.rotation.order = "YXZ";
+  const US = [0, .06, .14, .24, .36, .48, .6, .7, .78, .85, .91, .96, .99, 1], RS = [.2, .24, .42, .72, 1.12, 1.48, 1.7, 1.76, 1.7, 1.54, 1.26, .88, .45, 0.01];
+  const rad = u => { let i = 0; while (i < US.length - 2 && u > US[i + 1]) i++; return lerp(RS[i], RS[i + 1], (u - US[i]) / (US[i + 1] - US[i])); };
+  const P = (u, a, k = 1) => new THREE.Vector3(Math.cos(a) * rad(u) * k, Math.sin(a) * rad(u) * 0.92 * k, lerp(-4.4, 4.0, u)); Wh.P = P;
+  const N = 20, pos = [], col = [], cT = new THREE.Color(o.top || 0x3f6699), cT2 = new THREE.Color(o.top2 || 0x436b9f), cB = new THREE.Color(o.belly || 0xf1ece2);
+  for (let i = 0; i < US.length - 1; i++) for (let j = 0; j < N; j++) { const a0 = j / N * 2 * Math.PI, a1 = (j + 1) / N * 2 * Math.PI;
+    const q = [P(US[i], a0), P(US[i], a1), P(US[i + 1], a1), P(US[i + 1], a0)], c = Math.sin((a0 + a1) / 2) < -0.3 && i > 2 ? cB : (i + j) % 2 ? cT : cT2;
+    for (const k of [0, 1, 2, 0, 2, 3]) { pos.push(q[k].x, q[k].y, q[k].z); col.push(c.r, c.g, c.b); } }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); geo.computeVertexNormals();
+  const skin = mat(0xffffff, { vertexColors: true, roughness: 0.6, side: THREE.DoubleSide }), top = mat(o.top || 0x3f6699, { roughness: 0.6 }), white = mat(o.belly || 0xf1ece2), dark = mat(0x14202f, { flatShading: false });
+  mk(geo, skin, g);
+  const tube = (pts, r, m, par = g) => mk(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 18, r, 5), m, par, [0, 0, 0], [0, 0, 0], [1, 1, 1], false);
+  for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i - 3) * 0.26; tube([.42, .55, .7, .82, .93].map(u => P(u, a, 1.004)), 0.022, mat(0xa9a9b4)); }
+  const line = f => { const c = []; for (let k = -8; k <= 8; k++) { const q = Math.abs(k) / 8; c.push(P(lerp(0.985, 0.82, q), k < 0 ? Math.PI - f(q) : f(q), 1.012)); } return c; };
+  Wh.smile = tube(line(q => -0.28 + 0.3 * q), 0.05, dark); Wh.frown = tube(line(q => -0.05 - 0.35 * q), 0.05, dark); Wh.frown.visible = false;
+  const eyeW = mat(0xffffff, { roughness: 0.3, flatShading: false });
+  for (const s of [-1, 1]) { const e = grp(g, P(0.885, s > 0 ? 0.42 : Math.PI - 0.42, 0.97).toArray()); e.rotation.y = s * 0.75; Wh.eyes.push(e);
+    mk(new THREE.SphereGeometry(0.36, 18, 14), eyeW, e, [0, 0, 0], [0, 0, 0], [1, 1.1, 0.6], false); Wh.pupils.push(mk(new THREE.SphereGeometry(0.18, 14, 10), dark, e, [0, 0, 0.17], [0, 0, 0], [1, 1, 0.5], false));
+    mk(new THREE.SphereGeometry(0.055, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), Wh.pupils[Wh.pupils.length - 1], [-0.07, 0.08, 0.16], [0, 0, 0], [1, 1, 1], false);
+    const f = grp(g, [s * 1.45, -0.55, 1.2]); Wh.fins.push(f); const fin = mk(new THREE.SphereGeometry(1, 8, 6), white, f, [s * 1.25, 0, -0.25], [0, s * 0.3, 0], [1.45, 0.11, 0.42]); fin.castShadow = true;
+    mk(new THREE.SphereGeometry(1, 8, 6), top, f, [s * 1.2, 0.05, -0.25], [0, s * 0.3, 0], [1.38, 0.1, 0.38]); }
+  Wh.tail = grp(g, [0, 0, -4.3]); for (const s of [-1, 1]) mk(new THREE.SphereGeometry(1, 8, 6), top, Wh.tail, [s * 0.75, 0, -0.35], [0, s * 0.5, 0], [1.0, 0.11, 0.42]);
+  mk(new THREE.ConeGeometry(0.34, 0.7, 4), top, g, [0, 1.4, -1.5], [-0.6, 0, 0], [0.5, 1, 1.3]);
+  for (let i = 0; i < 9; i++) mk(new THREE.IcosahedronGeometry(0.085, 0), top, g, P(0.84 + (i % 3) * 0.045, Math.PI / 2 + (Math.floor(i / 3) - 1) * 0.5, 1.02).toArray());
+  Wh.blow = mk(new THREE.SphereGeometry(0.16, 8, 6), dark, g, P(0.76, Math.PI / 2, 0.99).toArray(), [0, 0, 0], [0.8, 0.35, 1.2], false);
+  return Wh;
+}
+function whaleFace(Wh, mood, lx = 0, ly = 0) { // happy | panic | squint (about to sneeze)
+  Wh.smile.visible = mood === "happy"; Wh.frown.visible = !Wh.smile.visible;
+  Wh.eyes.forEach(e => e.scale.set(mood === "panic" ? 1.2 : 1, mood === "squint" ? 0.22 : mood === "panic" ? 1.25 : 1, 1));
+  Wh.pupils.forEach(p => { p.scale.set(mood === "panic" ? 0.6 : 1, mood === "panic" ? 0.6 : 1, 0.5); p.position.x = lx * 0.12; p.position.y = ly * 0.14; });
+}
+function whaleSwim(Wh, t, amp = 0.35, sp = 3) { Wh.fins.forEach((f, i) => { f.rotation.z = (i ? 1 : -1) * (-0.25 + amp * Math.sin(t * sp)); }); Wh.tail.rotation.x = amp * Math.sin(t * sp - 0.8); }
+// striped parachute: origin = where the lines meet (load), canopy rim at y = h, radius r. open with g.canopy.scale / g.scale
+function makeParachute(parent, r = 6, h = 8, cols = [0xe23b3b, 0xfff4e2]) {
+  const g = grp(parent), n = 16; g.canopy = grp(g, [0, h, 0]); const ms = cols.map(c => mat(c, { side: THREE.DoubleSide, emissive: c, emissiveIntensity: 0.12 }));
+  for (let i = 0; i < n; i++) mk(new THREE.SphereGeometry(r, 2, 7, i / n * 2 * Math.PI, 2 * Math.PI / n, 0, Math.PI / 2), ms[i % 2], g.canopy, [0, 0, 0], [0, 0, 0], [1, 0.62, 1]);
+  const lm = new THREE.LineBasicMaterial({ color: 0xfff8ec }), pts = []; for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI; pts.push(new THREE.Vector3(0, 0, 0), new THREE.Vector3(Math.cos(a) * r, h, Math.sin(a) * r)); }
+  g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), lm)); return g;
+}

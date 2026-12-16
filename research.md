@@ -178,3 +178,17 @@ au.yamaha.com "6000 parts, 230 strings, 18 tonnes of tension".
   CTA: elephant or a whale. Tags: #whatif #fyp #cat #piano #physics #science.
 - Technique: same city sets at night (emissiveMap windows, additive spotlight cone); core.js gained makePiano/playKeys, stretchArms and
   poses catch/play/shove; sfx.py gained "clang"; the music bed itself becomes the cat's piano tune.
+
+## 2026-12-16 (quick refresh; 12-14 / 12-15 notes still valid)
+Sources: virlo.ai/trends/2026-12 (data as of Dec 16), socialpilot.co/blog/tiktok-trends (Dec 15-25 list), fisheries.noaa.gov humpback-whale,
+journals.le.ac.uk "Whales Can't Fly" (student paper, nose-first sperm whale from 11 km), straightdope sperm-whale thread.
+- Trends: couple montage still peaking; three CAT trends still listed; seasonal tags (#vlogmas, #holidayhaul, #wintersolstice). No whale,
+  science or what-if trend → the cat saga rides the active niche. SocialPilot again: 3–5 hashtags (1–2 broad + niche), volume isn't rewarded.
+- Topic = oldest open viewer request ("WHALE"; 4th CTA→comment→episode loop in a row). Facts: humpback up to ~40 tons / ~60 ft (NOAA).
+  No measured falling-whale speed; own estimate for 36,000 kg from 400 m: 177 mph broadside (35 m², Cd 1), 198 mph with no air → "almost
+  two hundred". Terminal speed is never reached in 400 m → "keeps speeding up". Published high-altitude figures (460–760 m/s) assume far higher
+  drops and streamlined bodies, so not used. Energy ≈ 115 MJ ≈ 500 x last episode's 0.23 MJ piano. Parachute for ~12 mph ≈ 3 football fields.
+- Opener line "This cat is about to get flattened by a whale... and he brought a fork." Twist: whale sneezes, fish lands on the plate.
+  CTA: asteroid or a T. rex. Tags: #whatif #fyp #cat #whale #physics.
+- Technique: core.js gained makeWhale/whaleFace/whaleSwim + makeParachute; sfx.py gained "splash" + "whale"; instanced droplets for spray.
+  The CTA hold needs its own cuts (we added a close-up + a second sneeze building) or the last 6 s sit static.

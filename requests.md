@@ -6,7 +6,7 @@ WebSearch and hedge where the record is disputed. Credit the viewer in the capti
 and add the date + video file.
 
 ## Open
-(none open)
+- [ ] 2026-12-16 — What if a whale fell from a skyscraper... and the cat is underneath? (@\-/🪼Bristøl🙊⊬ψ: "WHALE", reply to the piano cat's "Elephant or a whale?" CTA; that is a display name, not a confirmed @handle, so credit as "Bristøl 🪼"). Ideas: sequel #4 with the ginger cat hero, LIVES HUD starts at 8; real science underneath (square-cube law: big animals fall faster and hit far harder; whale weight, terminal speed and energy verified or hedged as estimates). Cartoon payoff, no injury to cat or whale.
 
 ## Done
 - [x] 2026-12-14 — What if a piano fell from a skyscraper onto the cat... and he catches it and plays? (@gillavanillaa) → made 2026-12-15, videos/2026-12-15-cat-catches-piano.mp4

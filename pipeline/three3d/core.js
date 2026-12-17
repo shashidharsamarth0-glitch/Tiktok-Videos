@@ -362,3 +362,78 @@ function makeParachute(parent, r = 6, h = 8, cols = [0xe23b3b, 0xfff4e2]) {
   const lm = new THREE.LineBasicMaterial({ color: 0xfff8ec }), pts = []; for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI; pts.push(new THREE.Vector3(0, 0, 0), new THREE.Vector3(Math.cos(a) * r, h, Math.sin(a) * r)); }
   g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), lm)); return g;
 }
+
+// cartoon T. rex (origin = ground under the hips, faces +z, ~11 long, head top ≈ 6). Call rexPose(X, t, {ph, amp, pitch, neck, jaw, turn, armL, armR}) each frame,
+// then rexFace(X, mood, lx, ly). X.claw[i] = empty groups in the tiny hands (attach props). X.bones = leg bones (rexXray(X, k) fades the skin off the legs).
+function makeRex(parent, o = {}) {
+  const X = { root: grp(parent), legs: [], arms: [], claw: [], eyes: [], pupils: [], brows: [], bones: [] };
+  const cA = new THREE.Color(o.skin || 0xc9573a), cB = new THREE.Color(o.skin2 || 0xb94c33), cS = new THREE.Color(o.stripe || 0x7d2f28), cC = new THREE.Color(o.belly || 0xf6dfb4);
+  const skin = mat(o.skin || 0xc9573a), belly = mat(o.belly || 0xf6dfb4), dark = mat(0x2a1a1c), tooth = mat(0xfffbee, { emissive: 0x555040, emissiveIntensity: 0.4 }), mouthM = mat(0x7a1f2a), tongueM = mat(0xe8717c);
+  const vm = mat(0xffffff, { vertexColors: true });
+  const loft = (rings, N, colour) => { // rings: [z, y, rx, ry]; returns mesh geometry + base positions
+    const P = (r, j) => { const a = j / N * 2 * Math.PI; return new THREE.Vector3(Math.cos(a) * r[2], r[1] + Math.sin(a) * r[3], r[0]); }, pos = [], col = [];
+    for (let i = 0; i < rings.length - 1; i++) for (let j = 0; j < N; j++) { const q = [P(rings[i], j), P(rings[i], j + 1), P(rings[i + 1], j + 1), P(rings[i + 1], j)], c = colour(i, j, Math.sin((j + 0.5) / N * 2 * Math.PI));
+      for (const k of [0, 1, 2, 0, 2, 3]) { pos.push(q[k].x, q[k].y, q[k].z); col.push(c.r, c.g, c.b); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g; };
+  X.hip = grp(X.root, [0, 3.0, 0]); X.body = grp(X.hip); 
+  const rings = [[-6.2, 0.75, .02, .02], [-5.4, 0.68, .13, .15], [-4.6, 0.55, .23, .27], [-3.8, 0.42, .34, .4], [-3.0, 0.3, .47, .55], [-2.2, 0.2, .63, .74], [-1.4, 0.12, .82, .95], [-.6, 0.06, 1.0, 1.15], [.2, 0.02, 1.1, 1.25], [1.0, 0.05, 1.08, 1.2], [1.7, 0.25, .93, 1.02], [2.25, 0.6, .74, .86], [2.65, 1.05, .6, .76], [2.95, 1.5, .55, .7], [3.2, 1.85, .4, .5], [3.3, 1.9, .01, .01]];
+  X.geo = loft(rings, 14, (i, j, s) => s < -0.45 && i > 2 ? cC : s > 0.2 && i % 2 ? cS : (i + j) % 2 ? cA : cB); X.base = X.geo.attributes.position.array.slice();
+  const bm = mk(X.geo, vm, X.body); bm.frustumCulled = false;
+  // head: skull loft + jaw (pivot at the back), teeth, eyes on top facing forward
+  X.head = grp(X.body, [0, 1.85, 3.0]);
+  const hr = [[-.55, .12, .3, .3], [-.35, .2, .66, .58], [.1, .26, .76, .64], [.6, .18, .68, .52], [1.2, .1, .56, .42], [1.75, .04, .46, .36], [2.05, 0, .3, .24], [2.12, 0, .01, .01]];
+  mk(loft(hr, 12, (i, j, s) => s > 0.75 && i < 5 && i % 2 ? cS : (i + j) % 2 ? cA : cB), vm, X.head);
+  mk(new THREE.BoxGeometry(0.8, 0.04, 1.7), mouthM, X.head, [0, -.24, .95], [0, 0, 0], [1, 1, 1], false);
+  X.jaw = grp(X.head, [0, -.28, -.1]);
+  const jr = [[-.3, -.05, .4, .2], [.1, -.08, .62, .26], [.7, -.08, .55, .23], [1.3, -.07, .45, .2], [1.85, -.04, .32, .16], [1.98, -.02, .01, .01]];
+  mk(loft(jr, 10, (i, j, s) => s < 0 ? cC : cA), vm, X.jaw);
+  mk(new THREE.BoxGeometry(0.72, 0.05, 1.5), mouthM, X.jaw, [0, .12, .9], [0, 0, 0], [1, 1, 1], false); mk(new THREE.SphereGeometry(0.3, 8, 6), tongueM, X.jaw, [0, .15, 1.0], [0, 0, 0], [.8, .25, 2.0], false);
+  const tc = new THREE.ConeGeometry(0.065, 0.24, 5);
+  for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const z = .35 + i * .29, w = lerp(.6, .34, i / 5);
+    mk(tc, tooth, X.head, [s * w, -.3, z], [Math.PI, 0, s * 0.1], [1, 1 + .3 * (i % 2), 1], false); mk(tc, tooth, X.jaw, [s * w * .9, .18, z + .14], [0, 0, 0], [.85, .8, .85], false); }
+  for (const x of [-.12, .12]) mk(tc, tooth, X.head, [x, -.26, 2.0], [Math.PI, 0, 0], [1, 1, 1], false);
+  const eyeW = mat(0xfffdf0, { roughness: .3, flatShading: false }), eyeK = mat(0x111118, { roughness: .2, flatShading: false });
+  for (const s of [-1, 1]) {
+    mk(new THREE.IcosahedronGeometry(.42, 1), skin, X.head, [s * .42, .68, .25], [0, 0, 0], [1, 1, .9]);
+    const e = grp(X.head, [s * .44, .74, .47]); e.rotation.y = s * .3; X.eyes.push(e); mk(new THREE.SphereGeometry(.3, 18, 14), eyeW, e, [0, 0, 0], [0, 0, 0], [1, 1.1, .7], false);
+    const p = mk(new THREE.SphereGeometry(.135, 14, 10), eyeK, e, [0, 0, .17], [0, 0, 0], [1, 1, .5], false); X.pupils.push(p); mk(new THREE.SphereGeometry(.045, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), p, [-.05, .06, .12], [0, 0, 0], [1, 1, 1], false);
+    X.brows.push(mk(new THREE.BoxGeometry(.5, .1, .14), mat(o.stripe || 0x7d2f28), e, [0, .34, .12]));
+    mk(new THREE.SphereGeometry(.07, 8, 6), dark, X.head, [s * .2, .2, 1.93], [0, 0, 0], [1, .8, 1], false);
+    const a = grp(X.body, [s * .72, -.35, 1.95]); X.arms.push(a); mk(new THREE.CylinderGeometry(.16, .12, .55, 7), skin, a, [0, -.22, 0]);
+    const f = grp(a, [0, -.46, 0]); a.fore = f; f.rotation.x = -1.2; mk(new THREE.CylinderGeometry(.11, .09, .5, 7), skin, f, [0, -.22, 0]);
+    for (const k of [-1, 1]) { mk(new THREE.CylinderGeometry(.045, .04, .2, 5), skin, f, [k * .07, -.52, 0], [0, 0, k * .25]); mk(new THREE.ConeGeometry(.04, .14, 5), tooth, f, [k * .1, -.66, 0], [Math.PI, 0, k * .2], [1, 1, 1], false); }
+    X.claw.push(grp(f, [0, -.62, .06]));
+  }
+  // legs: thigh / shin / metatarsus / foot drawn between IK joints (in root space)
+  X.legM = mat(o.skin || 0xc9573a, { transparent: true }); const bmat = new THREE.MeshStandardMaterial({ color: 0xfffaf0, emissive: 0xfff0d0, emissiveIntensity: .55, roughness: .6, flatShading: true });
+  for (const s of [-1, 1]) { const L = { s };
+    const seg = (r0, r1) => mk(new THREE.CylinderGeometry(r0, r1, 1, 9), X.legM, X.root);
+    L.th = mk(new THREE.SphereGeometry(1, 10, 8), X.legM, X.root); L.thc = seg(.5, .3); L.sh = seg(.32, .17); L.mt = seg(.18, .2); L.foot = grp(X.root);
+    for (const k of [-1, 0, 1]) { mk(new THREE.BoxGeometry(.2, .18, .75), X.legM, L.foot, [k * .24, .1, .32], [0, k * .35, 0]); mk(new THREE.ConeGeometry(.09, .25, 5), tooth, L.foot, [k * .38, .09, .78 - Math.abs(k) * .06], [Math.PI / 2, 0, 0], [1, 1, 1], false); }
+    L.bn = [0, 1, 2].map(() => { const b = grp(X.root); b.up = grp(b, [0, .25, 0]); b.dn = grp(b, [0, -.25, 0]);
+      for (const [h, d] of [[b.up, 1], [b.dn, -1]]) { mk(new THREE.CylinderGeometry(.075, .075, .48, 7), bmat, h, [0, 0, 0], [0, 0, 0], [1, 1, 1], false); for (const k of [-1, 1]) mk(new THREE.SphereGeometry(.12, 8, 6), bmat, h, [k * .07, d * .22, 0], [0, 0, 0], [1, .4, 1], false); } b.visible = false; X.bones.push(b); return b; });
+    X.legs.push(L); }
+  return X;
+}
+function linkSeg(m, a, b, sx = 1) { const d = b.clone().sub(a), L = d.length(); m.position.copy(a).addScaledVector(d, .5); m.scale.set(sx, L, sx); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.multiplyScalar(-1 / L)); }
+function rexPose(X, t, q = {}) { // ph = walk phase (rad), amp = stride half-length (0 = standing)
+  const ph = q.ph || 0, A = q.amp === undefined ? 1.5 : q.amp, bob = A > 0.05 ? 0.12 * Math.cos(2 * ph) * Math.min(1, A) : 0.05 * Math.sin(t * 2), drop = q.drop || 0;
+  X.hip.position.y = 3.0 + bob - drop; X.body.rotation.set(q.pitch || 0, 0.05 * Math.sin(ph) * Math.min(1, A), 0.04 * Math.sin(ph) * Math.min(1, A));
+  X.head.rotation.set((q.neck || 0) - (q.pitch || 0) * .6 + .05 * Math.sin(2 * ph), q.turn || 0, q.tilt || 0); X.jaw.rotation.x = q.jaw || 0;
+  X.arms.forEach((a, i) => { const r = (i ? q.armR : q.armL) || 0; a.rotation.set(-.35 - .9 * r + .12 * Math.sin(2 * ph + i), 0, (i ? 1 : -1) * .12); a.fore.rotation.x = -1.2 + .7 * r; });
+  const p = X.geo.attributes.position, b = X.base; // tail swish
+  for (let i = 0; i < p.count; i++) { const z = b[i * 3 + 2], k = z < -.8 ? Math.pow((-.8 - z) / 5.4, 1.5) : 0; p.array[i * 3] = b[i * 3] + k * 1.3 * Math.sin((q.tail || t * 3) + z * .5); p.array[i * 3 + 1] = b[i * 3 + 1] + k * .25 * Math.sin(t * 2 + z); } p.needsUpdate = true;
+  X.legs.forEach((L, i) => { const u = ((ph / (2 * Math.PI) + i * .5) % 1 + 1) % 1; let z, y, r; // stance 0..0.6, swing 0.6..1
+    if (A < .05) { z = i ? .35 : -.25; y = 0; r = 0; } else if (u < .6) { z = lerp(A, -A, u / .6); y = 0; r = Math.max(0, u / .6 - .75) * 2.6; } else { const k = (u - .6) / .4; z = lerp(-A, A, sstep(0, 1, k)); y = .75 * Math.sin(k * Math.PI); r = .65 * (1 - k) - .25 * Math.sin(k * Math.PI); }
+    const x = L.s * .72, hip = new THREE.Vector3(x, X.hip.position.y - .1, .1), toe = new THREE.Vector3(x, y + .1, z + .2), ank = toe.clone().add(new THREE.Vector3(0, Math.cos(.45 + r) * 1.0, -Math.sin(.45 + r) * 1.0));
+    const d = ank.clone().sub(hip), D = Math.min(d.length(), 2.83), l1 = 1.4, l2 = 1.45, ca = (l1 * l1 + D * D - l2 * l2) / (2 * l1 * D), n = d.clone().normalize(), f = new THREE.Vector3(0, -n.z, n.y).multiplyScalar(-1); if (f.z < 0) f.multiplyScalar(-1);
+    const kn = hip.clone().addScaledVector(n, l1 * ca).addScaledVector(f, l1 * Math.sqrt(Math.max(0, 1 - ca * ca)));
+    linkSeg(L.thc, hip, kn); L.th.position.copy(hip).lerp(kn, .35); L.th.scale.set(.5, .95, .68); L.th.quaternion.copy(L.thc.quaternion); linkSeg(L.sh, kn, ank); linkSeg(L.mt, ank, toe); L.foot.position.set(x, y, z + .2); L.foot.rotation.x = r * .6;
+    [[hip, kn], [kn, ank], [ank, toe]].forEach(([a, c], k) => linkSeg(L.bn[k], a, c)); });
+}
+function rexXray(X, k, snap = 0) { X.legM.opacity = lerp(1, .16, k); X.legM.depthWrite = k < .5; X.bones.forEach((b, i) => { b.visible = k > .02; b.up.position.x = snap * .05; b.dn.position.x = -snap * .05; b.up.rotation.z = snap * .35 * (i % 2 ? 1 : -1); b.dn.rotation.z = -snap * .35 * (i % 2 ? 1 : -1); }); }
+function rexFace(X, mood, lx = 0, ly = 0) { // hungry | calm | happy | curious
+  const br = { hungry: [.27, .38], calm: [.33, 0], happy: [.42, -.2], curious: [.4, -.1] }[mood] || [.33, 0];
+  X.brows.forEach((b, i) => { b.position.y = br[0]; b.rotation.z = (i ? 1 : -1) * br[1]; }); X.eyes.forEach(e => e.scale.y = mood === "calm" ? .85 : 1);
+  X.pupils.forEach((p, i) => { p.position.x = lx * .12 - (i ? 1 : -1) * .05; p.position.y = ly * .13; const s = mood === "curious" || mood === "happy" ? 1.3 : 1; p.scale.set(s, s, .5); });
+}

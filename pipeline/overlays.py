@@ -12,6 +12,7 @@ TOTAL = meta[-1]["end"]
 PHRASES = [p for sc in meta for s in sc["sents"] for p in s["phrases"]]
 KEY_TIMES = [p["start"] for p in PHRASES if "*" in p["text"]]
 HOOK_TEXT, CTA_TEXT = "", ""
+HOOK_Y = 560   # an episode may override (overlays.HOOK_Y = 425) when a face sits behind the hook
 
 def setup(hook, cta):
     global HOOK_TEXT, CTA_TEXT; HOOK_TEXT, CTA_TEXT = hook, cta
@@ -58,7 +59,7 @@ def punch(T):
 def draw_hook(d, T):
     if T > 3.6: return
     a = clamp(T / 0.25) * clamp((3.6 - T) / 0.3)
-    stick.rich_text(d, HOOK_TEXT, W / 2, 560, 86, stick.SERIF, W - 140, alpha=int(255 * a), hl=RED)
+    stick.rich_text(d, HOOK_TEXT, W / 2, HOOK_Y, 86, stick.SERIF, W - 140, alpha=int(255 * a), hl=RED)
 
 def draw_hud(d, src, lt):
     k = clamp(lt / 0.3)

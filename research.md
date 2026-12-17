@@ -192,3 +192,19 @@ journals.le.ac.uk "Whales Can't Fly" (student paper, nose-first sperm whale from
   CTA: asteroid or a T. rex. Tags: #whatif #fyp #cat #whale #physics.
 - Technique: core.js gained makeWhale/whaleFace/whaleSwim + makeParachute; sfx.py gained "splash" + "whale"; instanced droplets for spray.
   The CTA hold needs its own cuts (we added a close-up + a second sneeze building) or the last 6 s sit static.
+
+## 2026-12-17 (quick refresh; 12-14 → 12-16 notes still valid)
+Sources: virlo.ai/trends/2026-12, socialpilot.co/blog/tiktok-trends (dated Dec 15), kineclip.com what-if-video-format-guide-2026 (vendor),
+snexplores.org + Sellers et al. 2017 (pubmed 28740745), mentalfloss.com/article/31503 (Stevens 2006), gizmodo "T. rex had great eyesight".
+- OWN ANALYTICS (Metricool views): personal survival episodes win (avalanche 1128, frozen pole 995, back-to-normal 980, parka 882, frozen lake 717,
+  tornado 616); the skyscraper-cat sequels sank to ~280 each (bowling ball 279, piano 280) → stop stacking sequels, go back to "YOU in danger".
+- Trends: holiday/vlogmas, baby-faces template, comedy skits; no science/what-if/dinosaur trend found. Kineclip: question in one clean sentence,
+  2–3 escalating consequences, then flip the premise. SocialPilot: 3–5 hashtags.
+- No open viewer requests → T. rex (one of the two options teased in the whale CTA), survival format, new look (golden Cretaceous valley).
+  Facts: running would probably break its leg bones, top fast walk just under 28 km/h ≈ 17 mph (Sellers 2017; other studies lower); "can't see you if
+  you don't move" is a myth (forward eyes, ~55° binocular range, better than hawks); large olfactory bulbs. The human's "maybe ten" is a guess.
+- Opener line "This man is losing a race to a T. rex... and the T. rex is walking." Twist: it only wanted to return his flip-flop
+  (he wears ONE all episode and the other is visible in its claw from the start = rewatch bait), buddy was riding it. CTA: megalodon or asteroid.
+- Tags: #whatif #fyp #trex #dinosaur #science.
+- Technique: core.js gained makeRex/rexPose/rexFace/rexXray (leg IK walk cycle, x-ray bones); the world scrolls on a treadmill while the cast
+  stays near the origin; overlays.HOOK_Y can be overridden per episode when a tall character sits behind the hook.

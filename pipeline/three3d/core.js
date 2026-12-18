@@ -260,6 +260,11 @@ function pose(C, name, t, opt = {}) {
   if (name === "land") { // knees bent, arms forward/out for balance (landing a jump or a fall)
     L[0].rotation.x = -0.45; L[1].rotation.x = -0.45; C.torso.rotation.x = 0.3; C.head.rotation.x = -0.25;
     A[0].rotation.set(-0.7, 0, -0.6); A[1].rotation.set(-0.7, 0, 0.6); bob = -0.12; }
+  if (name === "film") { // holding a phone up at eye level, filming (attach the phone to C.arms[1]); opt.k = 0..1 arm raise
+    const k = opt.k === undefined ? 1 : opt.k; out(0, 0.12); A[1].rotation.set(-1.75 * k, 0, -0.08 * k + 0.02 * Math.sin(t * 9)); C.head.rotation.x = -0.08; }
+  if (name === "duck") { // sitting on the floor, back to a wall, arms wrapped over the head (taking cover)
+    L[0].rotation.set(-1.15, 0, 0.2); L[1].rotation.set(-1.15, 0, -0.2); bob = -0.72; C.torso.rotation.x = 0.45; C.head.rotation.x = 0.35;
+    const s = Math.sin(t * 40) * 0.03 * (opt.shiver || 0); A[0].rotation.set(-2.7 + s, 0, 0.75); A[1].rotation.set(-2.7 - s, 0, -0.75); }
   C.root.position.y = (opt.y || 0) + bob;
   if (opt.shiver) { C.torso.rotation.z = Math.sin(t * 61) * 0.035 * opt.shiver; C.head.rotation.y = Math.sin(t * 47) * 0.04 * opt.shiver; }
 }

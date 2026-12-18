@@ -208,3 +208,18 @@ snexplores.org + Sellers et al. 2017 (pubmed 28740745), mentalfloss.com/article/
 - Tags: #whatif #fyp #trex #dinosaur #science.
 - Technique: core.js gained makeRex/rexPose/rexFace/rexXray (leg IK walk cycle, x-ray bones); the world scrolls on a treadmill while the cast
   stays near the origin; overlays.HOOK_Y can be overridden per episode when a tall character sits behind the hook.
+
+## 2026-12-18 (quick refresh; 12-14 → 12-17 notes still valid)
+Sources: virlo.ai/trends/2026-12 (stored copy, Dec 17), fox5dc.com December 2026 meteor shower guide + futura-sciences (Geminids peaked the
+night of Dec 13, Ursids next ~Dec 21-22), planetary.org "What was the Chelyabinsk meteor event?", skyandtelescope.org "Info on Russian meteor pours in".
+- Trends: "My moon my man" couple montage the only peaking top-10 trend; holiday dance/Elf-on-the-Shelf formats; still no science/what-if trend.
+  Meteor/sky searches are seasonally up (Geminids just peaked, Ursids next week) → a meteor episode rides real search interest.
+- Own analytics (12-17 note) said "YOU in danger" survival episodes win → personal disaster + a real safety lesson. Category = space/Earth (last: T. rex animals).
+- Topic: "What if a meteor exploded over your town?" (asteroid was one of the two options in the T. rex CTA). Facts: ~20 m rock, ~19 km/s (~42,000 mph),
+  burst ~30 km (~18 mi) up, ~500 kt TNT (~30x Hiroshima), flash briefly brighter than the Sun, shock wave arrived ~1 min 28 s later (S&T),
+  ~1,500 hurt mostly by flying glass because people went to their windows to look, ~7,200 buildings damaged → "bright flash: get away from windows".
+- Opener line "This guy is filming a second sun... and it's about to break his window." Twist: he ducked in time... and filmed it all on SELFIE mode.
+  CTA: megalodon or a volcano. Tags: #whatif #fyp #meteor #asteroid #science.
+- Technique: apartment block with real window openings (living room behind, neighbours in shallow recesses popping in with phones), fireball + smoke
+  trail + airburst + shock-wave dome, a separate space set for the rock (a tiny apartment block "for scale"), 2D phone-camera UI for the selfie twist.
+  core.js gained poses "film" (phone up) and "duck"; sfx.py gained "glass". Lesson: a scene with ONE sentence has sents=[0] → never index s[1] there.

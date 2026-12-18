@@ -79,8 +79,15 @@ def whale():  # falling whale-song moan
     t = _t(1.3); f = 420 - 250 * (t / 1.3) ** 0.8 + 9 * np.sin(2 * np.pi * 6 * t); p = 2 * np.pi * np.cumsum(f) / SR
     return (np.sin(p) + 0.5 * np.sin(2 * p) + 0.25 * np.sin(3 * p)) * np.clip(t / 0.12, 0, 1) * np.clip((1.3 - t) / 0.4, 0, 1) * 0.4
 
-KINDS = {"splash": splash, "whale": whale, "clang": clang, "whoosh": whoosh, "pop": pop, "tick": tick, "sparkle": sparkle, "riser": riser, "impact": impact, "boing": boing}
-GAIN = {"splash": 0.75, "whale": 0.4, "clang": 0.85, "whoosh": 0.55, "pop": 0.32, "tick": 0.25, "sparkle": 0.35, "riser": 0.5, "impact": 0.8, "boing": 0.45}
+def glass():  # window shatter: sharp crack + a shower of high glassy tinkles
+    t = _t(1.2); out = _lowpass(_rng.normal(0, 1, len(t)), 2) * np.exp(-t * 25) * 0.7
+    for _ in range(26):
+        t0 = _rng.random() * 0.9; f = 2500 + _rng.random() * 4500; i0 = int(t0 * SR); tt = _t(0.12)
+        seg = np.sin(2 * np.pi * f * tt) * np.exp(-tt * 45) * (0.2 + 0.25 * _rng.random()); L = min(len(seg), len(out) - i0); out[i0:i0 + L] += seg[:L]
+    return out * 0.8
+
+KINDS = {"glass": glass, "splash": splash, "whale": whale, "clang": clang, "whoosh": whoosh, "pop": pop, "tick": tick, "sparkle": sparkle, "riser": riser, "impact": impact, "boing": boing}
+GAIN = {"glass": 0.7, "splash": 0.75, "whale": 0.4, "clang": 0.85, "whoosh": 0.55, "pop": 0.32, "tick": 0.25, "sparkle": 0.35, "riser": 0.5, "impact": 0.8, "boing": 0.45}
 
 def events(meta, script_module=None):
     """Auto SFX timeline from timing.json (+ optional episode extras)."""

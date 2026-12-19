@@ -6,7 +6,7 @@ WebSearch and hedge where the record is disputed. Credit the viewer in the capti
 and add the date + video file.
 
 ## Open
-(none right now)
+- [ ] 2026-12-19 — What if you met a megalodon? (@twinkletoes_pep9, "Megalodon" — reply to the meteor video's CTA "Megalodon or a volcano?")
 
 ## Done
 - [x] 2026-12-16 — What if a whale fell from a skyscraper... and the cat is underneath? (display name "Bristøl 🪼", "WHALE"; no confirmed @handle) → videos/2026-12-16-whale-skyscraper.mp4

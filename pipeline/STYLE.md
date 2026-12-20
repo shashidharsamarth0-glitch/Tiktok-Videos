@@ -19,6 +19,23 @@ out in real time with simple figures, a live counter, calm narration, and a dry,
 - Out-of-pocket ≠ fake: never invent a false science claim for shock value; exaggerate the situation,
   not the facts. Nothing gross, cruel, sexual or about real people.
 
+## SURVIVAL MODE (user decision 2026-12-19) — starts AFTER the megalodon request is made
+- Once the queued megalodon episode (@twinkletoes_pep9) is done, every topic is a REAL-LIFE survival scenario +
+  how to survive it: "What if you got caught in a rip current?", "...your car went into water?", "...lightning
+  struck near you?", "...you got lost in the woods?", "...a bear charged you?", "...your house caught fire?",
+  "...an earthquake hit while you're in bed?", "...you got stuck in an elevator?". Situations real people can
+  actually face — no extinct animals, sci-fi, space or cartoon-physics premises.
+- Same channel style (3D cast, trademark opener, HUD, captions, fast pacing, twist, CTA), but the story now
+  teaches the CORRECT steps (2–4 clear actions on screen, e.g. HUD "STEP 2 / swim parallel to shore"). Take the
+  steps from official sources (Red Cross, NOAA / National Weather Service, NPS, CDC, FEMA, USGS, fire services),
+  cite them in research.md, and bust the popular myth where there is one. Never show a dangerous wrong method as
+  if it worked; the twist / joke must not undermine the real advice (the hero survives BECAUSE he did it right,
+  or the buddy does the wrong thing and the hero corrects him).
+- Viewer requests still come first; reshape a request into its real-life survival angle when it isn't one already
+  (credit the viewer as usual). CTA = two concrete survival scenarios to pick from.
+- Don't repeat survival topics already in topics.md (avalanche, tornado, frozen lake, frozen lamppost, -40°,
+  Death Valley heat, meteor airburst).
+
 ## Premise (most important)
 - Personal + specific + a little absurd: "What if YOU fell off a cruise ship?", "What if every human
   clapped at once?", "What if electrons vanished for 5 seconds?". Prefer: you / everyone / for N seconds.

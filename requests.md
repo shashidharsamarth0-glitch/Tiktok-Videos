@@ -6,9 +6,9 @@ WebSearch and hedge where the record is disputed. Credit the viewer in the capti
 and add the date + video file.
 
 ## Open
-- [ ] 2026-12-19 — What if you met a megalodon? (@twinkletoes_pep9, "Megalodon" — reply to the meteor video's CTA "Megalodon or a volcano?")
 
 ## Done
+- [x] 2026-12-19 — What if you met a megalodon? (@twinkletoes_pep9, "Megalodon" — reply to the meteor video's CTA) → made 2026-12-21, videos/2026-12-21-megalodon.mp4
 - [x] 2026-12-16 — What if a whale fell from a skyscraper... and the cat is underneath? (display name "Bristøl 🪼", "WHALE"; no confirmed @handle) → videos/2026-12-16-whale-skyscraper.mp4
 - [x] 2026-12-14 — What if a piano fell from a skyscraper onto the cat... and he catches it and plays? (@gillavanillaa) → made 2026-12-15, videos/2026-12-15-cat-catches-piano.mp4
 - [x] 2026-12-11 — What if a bowling ball fell from a skyscraper... but you're a cat with 9 lives? (@gillavanillaa) → made 2026-12-14, videos/2026-12-14-bowling-ball-cat.mp4

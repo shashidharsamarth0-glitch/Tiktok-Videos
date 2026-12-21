@@ -442,3 +442,62 @@ function rexFace(X, mood, lx = 0, ly = 0) { // hungry | calm | happy | curious
   X.brows.forEach((b, i) => { b.position.y = br[0]; b.rotation.z = (i ? 1 : -1) * br[1]; }); X.eyes.forEach(e => e.scale.y = mood === "calm" ? .85 : 1);
   X.pupils.forEach((p, i) => { p.position.x = lx * .12 - (i ? 1 : -1) * .05; p.position.y = ly * .13; const s = mood === "curious" || mood === "happy" ? 1.3 : 1; p.scale.set(s, s, .5); });
 }
+
+// ------------------------------------------------------------------ megalodon / big cartoon shark (added 2026-12-21)
+// origin = body centre, snout points +z (z -4.4 tail .. +4.0 snout), length 8.4 (scale the root: x2.6 ≈ 60 ft next to the cast).
+// Sh.jaw = lower jaw group (sharkJaw(Sh, k) opens it 0..1), Sh.tail = tail group (sharkSwim), sharkFace(Sh, mood, lx, ly):
+// mood = bored (half lids) | hungry (wide, lowered brow) | happy | shock. Sh.tip = snout tip, Sh.mouthPt = mouth centre (for anchors).
+function makeShark(parent, o = {}) {
+  const g = grp(parent), Sh = { root: g, eyes: [], pupils: [], lids: [], fins: [] }; g.rotation.order = "YXZ";
+  const US = [0, .07, .18, .32, .46, .6, .72, .82, .9, .95, .985, 1], RS = [.1, .16, .36, .7, 1.0, 1.16, 1.14, 1.0, .8, .55, .26, .02];
+  const rad = u => { let i = 0; while (i < US.length - 2 && u > US[i + 1]) i++; return lerp(RS[i], RS[i + 1], (u - US[i]) / (US[i + 1] - US[i])); };
+  const P = (u, a, k = 1) => new THREE.Vector3(Math.cos(a) * rad(u) * 0.86 * k, Math.sin(a) * rad(u) * k - (u > .8 ? (u - .8) * 0.5 : 0), lerp(-4.4, 4.0, u)); Sh.P = P;
+  const N = 22, pos = [], col = [], cT = new THREE.Color(o.top || 0x667f92), cT2 = new THREE.Color(o.top2 || 0x6c8698), cB = new THREE.Color(o.belly || 0xf0ece4);
+  for (let i = 0; i < US.length - 1; i++) for (let j = 0; j < N; j++) { const a0 = j / N * 2 * Math.PI, a1 = (j + 1) / N * 2 * Math.PI;
+    const q = [P(US[i], a0), P(US[i], a1), P(US[i + 1], a1), P(US[i + 1], a0)], c = Math.sin((a0 + a1) / 2) < -0.2 ? cB : (i + j) % 2 ? cT : cT2;
+    for (const k of [0, 1, 2, 0, 2, 3]) { pos.push(q[k].x, q[k].y, q[k].z); col.push(c.r, c.g, c.b); } }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); geo.computeVertexNormals();
+  const skin = mat(0xffffff, { vertexColors: true, roughness: 0.55, side: THREE.DoubleSide }), top = mat(o.top || 0x667f92, { roughness: 0.55 }), white = mat(o.belly || 0xf0ece4), dark = mat(0x101820, { flatShading: false });
+  Sh.body = mk(geo, skin, g);
+  const fin = (pts, depth, m, par, p, r) => { const s = new THREE.Shape(); s.moveTo(...pts[0]); for (let i = 1; i < pts.length; i++) s.lineTo(...pts[i]);
+    const ge = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false }); ge.translate(0, 0, -depth / 2); return mk(ge, m, par, p, r); };
+  // dorsal fin (shape x -> world z), tail lobes, pectorals, small second dorsal
+  fin([[1.2, 0], [-1.0, 0], [-1.05, 0.3], [-0.85, 1.9], [0.2, 0.8]], 0.16, top, g, [0, 0.95, 0.3], [0, -Math.PI / 2, 0]);
+  fin([[0.3, 0], [-0.4, 0], [-0.45, 0.45]], 0.08, top, g, [0, 0.38, -2.9], [0, -Math.PI / 2, 0]);
+  Sh.tail = grp(g, [0, 0, -4.2]);
+  fin([[0.5, 0.3], [-1.9, 2.5], [-1.45, 1.2], [-1.05, 0.05], [-1.6, -1.6], [0.5, -0.3]], 0.12, top, Sh.tail, [0, 0, 0], [0, -Math.PI / 2, 0]);
+  for (const s of [-1, 1]) { const f = grp(g, [s * 0.75, -0.6, 1.2]); Sh.fins.push(f);
+    mk(new THREE.SphereGeometry(1, 8, 6), top, f, [s * 0.85, -0.25, -0.55], [0.0, s * 0.55, -s * 0.35], [1.25, 0.08, 0.42]); }
+  // gills
+  for (const s of [-1, 1]) for (let k = 0; k < 5; k++) { const p = P(0.7 + k * 0.022, s > 0 ? -0.05 : Math.PI + 0.05, 1.01); mk(new THREE.BoxGeometry(0.025, 0.4 - k * 0.03, 0.04), mat(0x3d4a56), g, p.toArray(), [0, 0, 0], [1, 1, 1], false); }
+  // mouth: U-shaped gape on the underside of the head, upper teeth fixed, lower jaw hinged at the back corners
+  const U = s => { const u = lerp(0.935, 0.79, s * s), a = -Math.PI / 2 + s * 1.05; return P(u, a, 1.0); };
+  const toothM = mat(0xfffdf4, { roughness: 0.35, emissive: 0x3a3a30 }); Sh.teeth = [];
+  for (let i = 0; i <= 14; i++) { const s = -1 + i / 7, p = U(s); p.y -= 0.02; const t = mk(new THREE.ConeGeometry(0.06, 0.15, 4), toothM, g, p.toArray(), [Math.PI, 0, s * 0.6], [1, 1, 0.6], false); Sh.teeth.push(t); }
+  const hinge = U(1); hinge.x = 0; Sh.jaw = grp(g, [0, hinge.y - 0.04, hinge.z]);
+  const jm = mat(o.belly || 0xf0ece4, { side: THREE.DoubleSide }), gum = mat(0x7a1e2a, { side: THREE.DoubleSide, flatShading: false });
+  { const pts = []; for (let i = 0; i <= 20; i++) { const s = -1 + i / 10, p = U(s); pts.push(new THREE.Vector2(p.x * 0.97, p.z - hinge.z)); }
+    const sh = new THREE.Shape(); sh.moveTo(pts[0].x, pts[0].y); pts.slice(1).forEach(v => sh.lineTo(v.x, v.y)); sh.lineTo(pts[0].x, pts[0].y);
+    const ge = new THREE.ExtrudeGeometry(sh, { depth: 0.26, bevelEnabled: false }); ge.rotateX(Math.PI / 2); mk(ge, jm, Sh.jaw, [0, 0, 0]);
+    const tg = new THREE.ShapeGeometry(sh); tg.rotateX(Math.PI / 2); mk(tg, gum, Sh.jaw, [0, 0.012, 0], [0, 0, 0], [0.9, 1, 0.92], false);
+    for (let i = 1; i < 14; i++) { const s = -1 + i / 7, p = U(s); mk(new THREE.ConeGeometry(0.055, 0.13, 4), toothM, Sh.jaw, [p.x * 0.9, 0.07, (p.z - hinge.z) * 0.95], [0, 0, -s * 0.5], [1, 1, 0.6], false); } }
+  Sh.throat = mk(new THREE.SphereGeometry(1, 16, 10), gum, g, [0, U(0).y + 0.25, lerp(hinge.z, U(0).z, 0.5)], [0, 0, 0], [0.62, 0.26, 0.62], false);
+  // eyes + lids (lid = top hemisphere; rotation.x: -1.5 open .. 0 half .. 0.5 nearly shut)
+  const eyeW = mat(0xffffff, { roughness: 0.3, flatShading: false }), lidM = mat(o.top || 0x667f92, { flatShading: false });
+  for (const s of [-1, 1]) { const e = grp(g, P(0.875, s > 0 ? 0.32 : Math.PI - 0.32, 0.93).toArray()); e.rotation.y = s * 0.9; Sh.eyes.push(e);
+    mk(new THREE.SphereGeometry(0.26, 18, 14), eyeW, e, [0, 0, 0], [0, 0, 0], [1, 1, 0.7], false);
+    const pu = mk(new THREE.SphereGeometry(0.13, 14, 10), dark, e, [0, 0, 0.13], [0, 0, 0], [1, 1, 0.5], false); Sh.pupils.push(pu);
+    mk(new THREE.SphereGeometry(0.04, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), pu, [-0.05, 0.06, 0.12], [0, 0, 0], [1, 1, 1], false);
+    const l = grp(e); mk(new THREE.SphereGeometry(0.28, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), lidM, l, [0, 0, 0], [0, 0, 0], [1, 1, 0.75], false); Sh.lids.push(l);
+    Sh.brow = Sh.brow || []; Sh.brow.push(mk(new THREE.BoxGeometry(0.42, 0.07, 0.1), dark, e, [0, 0.25, 0.12], [0, 0, 0], [1, 1, 1], false)); }
+  Sh.tip = grp(g, [0, 0.1, 4.0]); Sh.mouthPt = grp(g, [0, U(0).y, lerp(hinge.z, U(0).z, 0.6)]);
+  return Sh;
+}
+function sharkJaw(Sh, k) { Sh.jaw.rotation.x = 0.85 * clamp(k); Sh.throat.scale.set(0.5, 0.22 + 0.3 * clamp(k), 0.5); Sh.throat.position.y = Sh.P(0.86, -Math.PI / 2).y + 0.25 - 0.3 * clamp(k); }
+function sharkSwim(Sh, t, amp = 0.3, sp = 2.5) { Sh.tail.rotation.y = amp * Math.sin(t * sp); Sh.fins.forEach((f, i) => { f.rotation.z = (i ? 1 : -1) * 0.12 * Math.sin(t * sp * 0.5); }); }
+function sharkFace(Sh, mood, lx = 0, ly = 0) {
+  const lid = { bored: 0.12, hungry: -1.1, happy: -1.6, shock: -1.8 }[mood], br = { bored: [0.3, 0], hungry: [0.3, 0.45], happy: [0.42, -0.15], shock: [0.48, 0] }[mood] || [0.3, 0];
+  Sh.lids.forEach(l => l.rotation.x = lid === undefined ? -1.6 : lid);
+  Sh.brow.forEach((b, i) => { b.position.y = br[0]; b.rotation.z = (i ? 1 : -1) * br[1]; b.visible = mood === "hungry"; });
+  Sh.pupils.forEach((p, i) => { p.position.x = lx * 0.09 * (i ? 1 : -1); p.position.y = ly * 0.09; p.scale.setScalar(mood === "shock" ? 0.7 : 1); p.scale.z = 0.5; });
+}

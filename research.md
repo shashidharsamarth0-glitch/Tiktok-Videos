@@ -223,3 +223,20 @@ night of Dec 13, Ursids next ~Dec 21-22), planetary.org "What was the Chelyabins
 - Technique: apartment block with real window openings (living room behind, neighbours in shallow recesses popping in with phones), fireball + smoke
   trail + airburst + shock-wave dome, a separate space set for the rock (a tiny apartment block "for scale"), 2D phone-camera UI for the selfie twist.
   core.js gained poses "film" (phone up) and "duck"; sfx.py gained "glass". Lesson: a scene with ONE sentence has sents=[0] → never index s[1] there.
+
+## 2026-12-21 (quick refresh; 12-14 → 12-18 notes still valid)
+Sources: virlo.ai/trends/2026-12 (stage as of Dec 21), socialpilot.co/blog/tiktok-trends (Dec list), livescience.com/3d-megalodon-model (Cooper et al. 2022,
+Science Advances), news.ucr.edu 2025-03 "longer, sleeker" megalodon (Sternes/Higham, Palaeontologia Electronica), nhm.ac.uk "Megalodon: the truth…"
+(extinct ≥ 3.6 Myr ago; teeth ~18 cm; bite 108,514–182,201 N, Wroe et al. 2008; prey dolphins → humpbacks), snopes/knowyourmeme megalodon cruise-ship hoaxes.
+- Trends: top-10 unchanged (couple montage, partying POV, piggyback flip, confetti pop rising; outfit/mirror-selfie peaking); holiday dances + Elf on the Shelf.
+  No shark/ocean/science/what-if trend. Megalodon has evergreen TikTok search interest (recurring viral "megalodon spotted" hoax clips) → hook on the myth
+  angle ("it's extinct... not today"). Hashtag guidance unchanged: 3–5 tags, 1–2 broad + niche.
+- Topic = oldest open viewer request (@twinkletoes_pep9 "Megalodon", reply to the meteor CTA — 6th CTA→comment→episode loop). Category animals/ocean.
+  Facts: length estimates vary (≈16 m/52 ft Cooper 2022 … up to ~24 m/80 ft UCR 2025) → "maybe sixty feet" + HUD "estimates 50-80"; tooth up to ~7 in ≈ a hand;
+  bite up to ~18.6 tonnes-force (182 kN, estimate) → "up to eighteen tons"; an orca-sized meal (~6 t) in ~5 bites → a ~70 kg person ≈ 1% of a meal.
+- Opener line "This man is floating next to a megalodon... and it isn't even looking at him." Twist: it swims past him and eats the buddy's pink inflatable
+  whale (visible from the hook = rewatch bait). CTA: rip current or a bear (= first SURVIVAL-MODE topics, per STYLE.md).
+- Tags: #whatif #fyp #megalodon #shark #science. Caption keyword phrase "megalodon size compared to human".
+- Technique: core.js gained makeShark/sharkJaw/sharkSwim/sharkFace (hinged lower jaw + teeth, lids for a "bored" look); ep_mega.js = one ocean set with an
+  animated low-poly water plane, and cameras below y=0 switch to an UNDERWATER look (EP.interior() returns true → opaque blue background, fog, light shafts).
+  Music: avoided any two-note semitone "shark" motif (heartbeat pulse instead) to stay clear of famous film themes.

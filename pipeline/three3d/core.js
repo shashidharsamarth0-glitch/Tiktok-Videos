@@ -501,3 +501,74 @@ function sharkFace(Sh, mood, lx = 0, ly = 0) {
   Sh.brow.forEach((b, i) => { b.position.y = br[0]; b.rotation.z = (i ? 1 : -1) * br[1]; b.visible = mood === "hungry"; });
   Sh.pupils.forEach((p, i) => { p.position.x = lx * 0.09 * (i ? 1 : -1); p.position.y = ly * 0.09; p.scale.setScalar(mood === "shock" ? 0.7 : 1); p.scale.z = 0.5; });
 }
+
+// ------------------------------------------------------------------ grizzly bear (added 2026-12-22)
+// origin = ground under the body centre, faces +z, ~3.6 long x ~2.4 tall at scale 1 (use root scale ~0.85 next to the cast).
+// Rig: root -> rear (pivot at the back hips, rotation.x < 0 rears up) -> body (torso, hump, head, 4 legs B.legs = [FL, FR, BL, BR]).
+// bearPose(B, t, {gait: stand|walk|gallop|skid, ph, rear, headX, headY, tilt, jaw, pitch}); bearFace(B, mood, lx, ly):
+// mood = angry | calm | curious | bored (half lids) | happy (closed smile lids). B.mouthPt = group between the jaws (carry props), B.nose.
+function makeBear(parent, o = {}) {
+  const B = { root: grp(parent), legs: [], eyes: [], pupils: [], lids: [], brows: [] }; B.root.rotation.order = "YXZ";
+  const fur = mat(o.fur || 0x7a4a28), fur2 = mat(o.fur2 || 0x8c5a32), tip = mat(o.hump || 0xb08456), muz = mat(o.muzzle || 0xd2a676), dark = mat(0x1a1214, { flatShading: false }),
+    claw = mat(0xf3ead6, { emissive: 0x3a3428 }), mouthM = mat(0x6e1e26), eyeW = mat(0xffffff, { roughness: 0.3, flatShading: false });
+  B.rear = grp(B.root, [0, 1.15, -0.95]); B.body = grp(B.rear, [0, 0.1, 0.95]);
+  const b = B.body;
+  mk(new THREE.IcosahedronGeometry(1, 2), fur, b, [0, 0, 0.1], [0, 0, 0], [0.95, 0.82, 1.45]);
+  mk(new THREE.IcosahedronGeometry(1, 1), fur2, b, [0, 0.02, -0.85], [0, 0, 0], [0.88, 0.8, 0.78]);
+  mk(new THREE.IcosahedronGeometry(1, 1), tip, b, [0, 0.55, 0.72], [0.3, 0, 0], [0.72, 0.48, 0.7]);      // grizzly shoulder hump
+  for (let i = 0; i < 16; i++) mk(new THREE.IcosahedronGeometry(0.16 + rnd() * 0.08, 0), i % 3 ? fur2 : tip, b, [(rnd() - .5) * 1.4, 0.45 + rnd() * 0.3, -1 + rnd() * 2.1]);   // shaggy tufts
+  mk(new THREE.IcosahedronGeometry(0.17, 0), fur2, b, [0, 0.22, -1.6]);   // stubby tail
+  // head
+  B.head = grp(b, [0, 0.42, 1.45]); const h = B.head;
+  mk(new THREE.IcosahedronGeometry(0.56, 1), fur2, h, [0, 0.1, 0.15], [0, 0, 0], [1.05, 0.92, 1]);
+  mk(new THREE.IcosahedronGeometry(0.5, 1), tip, h, [0, 0.12, -0.12], [0, 0, 0], [1.25, 1.05, 0.8]);   // ruff
+  mk(new THREE.IcosahedronGeometry(0.3, 1), muz, h, [0, -0.06, 0.66], [0, 0, 0], [0.95, 0.72, 1.15]);
+  B.nose = mk(new THREE.IcosahedronGeometry(0.11, 1), dark, h, [0, 0.07, 0.98], [0, 0, 0], [1.3, 0.85, 0.9]);
+  for (const s of [-1, 1]) { mk(new THREE.IcosahedronGeometry(0.17, 1), fur2, h, [s * 0.4, 0.58, 0.02], [0, 0, 0], [1, 1, 0.6]); mk(new THREE.CircleGeometry(0.1, 10), muz, h, [s * 0.4, 0.58, 0.12], [0, 0, 0], [1, 1, 1], false);
+    const e = grp(h, [s * 0.22, 0.3, 0.6]); e.rotation.y = s * 0.25; B.eyes.push(e);
+    mk(new THREE.SphereGeometry(0.13, 16, 12), eyeW, e, [0, 0, 0], [0, 0, 0], [1, 1.1, 0.6], false);
+    const p = mk(new THREE.SphereGeometry(0.07, 12, 10), dark, e, [0, 0, 0.07], [0, 0, 0], [1, 1, 0.5], false); B.pupils.push(p);
+    mk(new THREE.SphereGeometry(0.022, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffffff }), p, [-0.025, 0.03, 0.06], [0, 0, 0], [1, 1, 1], false);
+    const l = grp(e); mk(new THREE.SphereGeometry(0.14, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), fur2, l, [0, 0, 0], [0, 0, 0], [1, 1, 0.7], false); B.lids.push(l);
+    B.brows.push(mk(new THREE.BoxGeometry(0.22, 0.05, 0.06), dark, e, [0, 0.15, 0.06])); }
+  B.jaw = grp(h, [0, -0.2, 0.3]);
+  mk(new THREE.IcosahedronGeometry(0.24, 1), muz, B.jaw, [0, -0.02, 0.32], [0, 0, 0], [0.9, 0.42, 1.15]);
+  mk(new THREE.BoxGeometry(0.3, 0.03, 0.45), mouthM, B.jaw, [0, 0.07, 0.32], [0, 0, 0], [1, 1, 1], false);
+  for (const s of [-1, 1]) { mk(new THREE.ConeGeometry(0.035, 0.1, 4), claw, B.jaw, [s * 0.12, 0.12, 0.52], [0, 0, 0], [1, 1, 1], false); mk(new THREE.ConeGeometry(0.035, 0.1, 4), claw, h, [s * 0.12, -0.15, 0.86], [Math.PI, 0, 0], [1, 1, 1], false); }
+  B.mouthPt = grp(B.jaw, [0, 0.1, 0.62]);
+  // legs (pivot at shoulder / hip, ~1.15 to the ground): thick fur column + paw with 4 claws
+  for (const [x, z] of [[-0.55, 0.95], [0.55, 0.95], [-0.55, -0.9], [0.55, -0.9]]) {
+    const L = grp(b, [x, -0.12, z]); B.legs.push(L);
+    mk(new THREE.CylinderGeometry(0.3, 0.24, 0.95, 8), z > 0 ? fur : fur2, L, [0, -0.45, 0]);
+    mk(new THREE.IcosahedronGeometry(0.27, 1), fur2, L, [0, -1.0, 0.08], [0, 0, 0], [1, 0.55, 1.25]);
+    for (let k = 0; k < 4; k++) mk(new THREE.ConeGeometry(0.035, 0.16, 4), claw, L, [-0.12 + k * 0.08, -1.08, 0.4], [Math.PI / 2 - 0.3, 0, 0], [1, 1, 1], false);
+  }
+  return B;
+}
+function bearPose(B, t, q = {}) {
+  const g = q.gait || "stand", ph = q.ph || 0, L = B.legs; let y = 0.1, pitch = q.pitch || 0, roll = 0;
+  L.forEach(l => l.rotation.set(0, 0, 0));
+  if (g === "gallop") { const off = [0, 0.55, Math.PI, Math.PI + 0.55]; L.forEach((l, i) => l.rotation.x = 0.85 * Math.sin(ph + off[i]));
+    pitch += 0.11 * Math.sin(ph + 1.6); y += 0.15 * Math.abs(Math.sin(ph)); }
+  if (g === "walk") { const off = [0, Math.PI, 1.5 * Math.PI, 0.5 * Math.PI]; L.forEach((l, i) => l.rotation.x = 0.38 * Math.sin(ph + off[i]));
+    y += 0.035 * Math.sin(2 * ph); roll = 0.035 * Math.sin(ph); }
+  if (g === "skid") { L[0].rotation.x = L[1].rotation.x = -0.62; L[2].rotation.x = L[3].rotation.x = -0.32; pitch -= 0.14; y -= 0.08; }
+  if (g === "stand") { y += 0.015 * Math.sin(t * 2); }
+  const r = q.rear || 0; B.rear.rotation.x = -r; L[2].rotation.x += r; L[3].rotation.x += r;
+  B.body.position.y = y; B.body.rotation.set(pitch, 0, roll);
+  B.head.rotation.set((q.headX || 0) - pitch * 0.6, q.headY || 0, q.tilt || 0); B.jaw.rotation.x = q.jaw || 0;
+}
+function bearFace(B, mood, lx = 0, ly = 0) {
+  const lid = { bored: 0.15, happy: 0.55, calm: -0.9, curious: -1.6, angry: -1.1 }[mood], br = { angry: [0.11, 0.45], calm: [0.15, 0], curious: [0.19, -0.15], bored: [0.13, 0], happy: [0.17, -0.2] }[mood] || [0.15, 0];
+  B.lids.forEach(l => l.rotation.x = lid === undefined ? -1.6 : lid);
+  B.brows.forEach((b, i) => { b.position.y = br[0]; b.rotation.z = (i ? 1 : -1) * br[1]; });
+  B.pupils.forEach((p, i) => { p.position.x = lx * 0.045; p.position.y = ly * 0.045; const s = mood === "curious" ? 1.25 : mood === "angry" ? 0.85 : 1; p.scale.set(s, s, 0.5); });
+}
+// lying face-down flat (play dead): legs apart, hands clasped behind the neck. Sets C.root.rotation.x — reset it in your scene.
+// head points along the character's facing direction; opt.peek (0..1) lifts the head a little.
+function poseProne(C, t, opt = {}) {
+  pose(C, "stand", t, {}); C.root.rotation.x = Math.PI / 2; C.root.position.y = 0.37 + (opt.y || 0);
+  C.legs[0].rotation.z = -0.28; C.legs[1].rotation.z = 0.28;
+  C.arms[0].rotation.set(0, -0.2, -2.55); C.arms[1].rotation.set(0, 0.2, 2.55);
+  C.head.rotation.set(-0.15 - 0.35 * (opt.peek || 0), 0, 0);
+}

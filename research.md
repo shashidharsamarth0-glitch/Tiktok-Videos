@@ -240,3 +240,20 @@ Science Advances), news.ucr.edu 2025-03 "longer, sleeker" megalodon (Sternes/Hig
 - Technique: core.js gained makeShark/sharkJaw/sharkSwim/sharkFace (hinged lower jaw + teeth, lids for a "bored" look); ep_mega.js = one ocean set with an
   animated low-poly water plane, and cameras below y=0 switch to an UNDERWATER look (EP.interior() returns true → opaque blue background, fog, light shafts).
   Music: avoided any two-note semitone "shark" motif (heartbeat pulse instead) to stay clear of famous film themes.
+
+## 2026-12-22 (quick refresh; 12-14 → 12-21 notes still valid) — FIRST SURVIVAL-MODE EPISODE
+Sources: virlo.ai/trends/2026-12 (as of Dec 22), socialpilot.co/blog/tiktok-trends (Dec list), nps.gov/articles/bearattacks.htm,
+nps.gov/yell safety press kit (home.nps.gov/yell/planyourvisit/safety-press.htm), weather.gov/safety/ripcurrent-surviving, caseagrant.ucsd.edu "three myths about rip currents".
+- Trends: top-10 unchanged (couple montage, partying POV, piggyback flip, outfit, confetti pop); nearest themes "doomsday interview meme" — no science/
+  survival/what-if trend. Own analytics (12-17) still say "YOU in danger" survival episodes win → survival mode fits.
+- No open viewer requests. Megalodon CTA offered "rip current or a bear"; yesterday was ocean, so BEAR now for a new look (mountain meadow + pines)
+  and rip current goes in today's CTA (facts already checked: NWS = don't fight it, swim parallel, then angle in; float/wave if you can't;
+  rips don't pull you under; avg 1–2 ft/s, measured up to 8 ft/s).
+- Bear facts (NPS): don't run (can trigger a chase; can't outrun ~40 ft/s ≈ 27–30 mph); can't out-climb one; most charges are bluffs → stand your
+  ground, talk calmly, bear spray ready (30–60 ft); grizzly makes contact → lie flat on stomach, legs apart, hands behind neck, pack on, stay still
+  until it leaves. Black bear or predatory attack → fight back (script hedges everything to "grizzly"). Human "~12 mph in flip-flops" = HUD estimate.
+- Opener line "This man is standing still while a grizzly charges him... on purpose." Twist: it gets bored and steals the buddy's sandwich (buddy
+  is up the tree — the wrong move — holding it from the hook = rewatch bait). CTA: rip current or a house fire.
+- Tags: #whatif #fyp #bear #survival #grizzly. Caption keyword phrase "what to do if a bear charges you".
+- Technique: core.js gained makeBear/bearPose (gallop/walk/skid/rear)/bearFace (lids: bored/happy) + poseProne (play dead; set root.rotation.order
+  "YXZ" so heading still works). Survival HUD = STEP n + big one-word action. Lesson: a prone face points into the ground — show it from the side/top.

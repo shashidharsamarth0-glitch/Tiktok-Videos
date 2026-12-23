@@ -32,7 +32,7 @@ and move it to Done with the date and video file.
 - Recurring cast in core.js: HERO_LOOK (ginger hair, round glasses, white tee, red shorts, flip-flops)
   and BUDDY_LOOK (yellow hoodie, blue scarf, beanie, mug). Change outfits per topic with
   `makeChar(Object.assign({}, HERO_LOOK, {...}))` but keep faces/hair/glasses so viewers recognise them.
-  Poses: stand walk trudge hug hugstill wave point shrug throw mug sit lift float yell sprint crouch swim; pointup phone lick hold land catch play shove film duck (+ stretchArms, makePiano/playKeys, makeWhale/whaleFace/whaleSwim, makeParachute, makeRex/rexPose/rexFace/rexXray, makeShark/sharkJaw/sharkSwim/sharkFace — the megalodon; makeBear/bearPose(gallop|walk|skid|rear)/bearFace + poseProne (play dead, set root.rotation.order "YXZ") — ep_bear.js; ep_mega.js shows an animated water plane + underwater camera switch); faces: happy smug shock scared sad neutral;
+  Poses: stand walk trudge hug hugstill wave point shrug throw mug sit lift float yell sprint crouch swim; pointup phone lick hold land catch play shove film duck (+ stretchArms, makePiano/playKeys, makeWhale/whaleFace/whaleSwim, makeParachute, makeRex/rexPose/rexFace/rexXray, makeShark/sharkJaw/sharkSwim/sharkFace — the megalodon; makeBear/bearPose(gallop|walk|skid|rear)/bearFace + poseProne (play dead, set root.rotation.order "YXZ") — ep_bear.js; poseCrawl (hands-and-knees crawl, opt.up = kneel) + fire/smoke/room/hall set — ep_fire.js; ep_mega.js shows an animated water plane + underwater camera switch); faces: happy smug shock scared sad neutral;
   `frost(C,k)`, `breath(C,T)`, `look(C,x,y)`. Add new poses to core.js (they are reusable).
 
 ## Steps

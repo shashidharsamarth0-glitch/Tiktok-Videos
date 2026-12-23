@@ -572,3 +572,11 @@ function poseProne(C, t, opt = {}) {
   C.arms[0].rotation.set(0, -0.2, -2.55); C.arms[1].rotation.set(0, 0.2, 2.55);
   C.head.rotation.set(-0.15 - 0.35 * (opt.peek || 0), 0, 0);
 }
+// hands-and-knees crawl toward the character's own +z (opt.k = 0..1 stride, opt.up = 0..1 torso raised to a kneel). Face stays readable from the front.
+function poseCrawl(C, t, opt = {}) {
+  const k = opt.k === undefined ? 1 : opt.k, up = opt.up || 0, s = Math.sin(t * 8), tx = lerp(1.22, .2, up);
+  pose(C, "stand", t, {}); C.root.position.y = -0.38 + (opt.y || 0) + Math.abs(s) * .02 * k;
+  C.torso.rotation.x = tx; C.torso.rotation.z = s * .07 * k; C.head.rotation.set(-tx + .08, 0, s * .06 * k);
+  C.legs[0].rotation.set(1.22 + .16 * s * k, 0, -.1); C.legs[1].rotation.set(1.22 - .16 * s * k, 0, .1);
+  C.arms[0].rotation.set(-tx - .35 - .5 * s * k, 0, -.12); C.arms[1].rotation.set(-tx - .35 + .5 * s * k, 0, .12);
+}

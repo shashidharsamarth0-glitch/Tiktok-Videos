@@ -257,3 +257,19 @@ nps.gov/yell safety press kit (home.nps.gov/yell/planyourvisit/safety-press.htm)
 - Tags: #whatif #fyp #bear #survival #grizzly. Caption keyword phrase "what to do if a bear charges you".
 - Technique: core.js gained makeBear/bearPose (gallop/walk/skid/rear)/bearFace (lids: bored/happy) + poseProne (play dead; set root.rotation.order
   "YXZ" so heading still works). Survival HUD = STEP n + big one-word action. Lesson: a prone face points into the ground — show it from the side/top.
+
+## 2026-12-23 (quick refresh; 12-17 → 12-22 notes still valid) — SURVIVAL EPISODE #2
+Sources: virlo.ai/trends/2026-12 (as of Dec 23), nist.gov 2010-12 "Fiery video shows moisture main ingredient for safe Christmas tree",
+ready.gov/home-fires, usfa.fema.gov holiday fire page, ncosfm.gov home escape plan, fortworthtexas.gov "Get Out Safely" PDF.
+- Trends: "My moon my man" couple montage + partying POV peaking; piggyback flip, confetti pop, shoulder-carry selfie rising; five Christmas formats listed (Christmas
+  dances, Elf on the Shelf, Mariah transition...). No science/what-if/safety trend → ride the season itself: Christmas-tree fire, two days before Christmas.
+- No open viewer requests. Grizzly CTA offered "rip current or a house fire" → house fire, made seasonal. (Rip current offered again in today's CTA; NWS facts in the 12-22 notes.)
+- Facts: dry Fraser fir in flames < 7 s, consumed in slightly more than a minute; watered tree's flame soon dies; dry Scotch pine test room ablaze, then dark within 46 s (NIST).
+  Smoke + toxic gases kill more than flames; crawl low; hot door = second way out; life-threatening in 2 min (Ready.gov). Close doors as you leave, don't stop for
+  valuables, stay out (NC OSFM). Back of the hand on door/knob/crack; escape first, then 911 (Fort Worth FD). USFA: water the tree daily, keep it 3 ft from heat.
+- Opener line "This man is leaving his own Christmas party on his belly... because the tree is on fire." Twist: the one rescued present is socks; he ends up wearing
+  them with flip-flops. CTA: rip current or a stuck elevator.
+- Tags: #whatif #fyp #christmastree #firesafety #survival. Caption keyword phrase "what to do if your Christmas tree catches fire".
+- Technique: core.js gained poseCrawl (hands-and-knees crawl / kneel, opt.up). Flames = MeshBasic cones (toneMapped false) with a growth threshold per cone; smoke = dark icosahedra
+  with depthWrite ON (off looked like glass shards) whose lower edge is one parameter. Bright sets need a dark rug/ground (fire light blew out the white ones), and the hook gets
+  its own dark band when it sits on flames. One interior set can hold room + door + hall: film the door from both sides.

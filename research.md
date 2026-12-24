@@ -1,45 +1,10 @@
 # Research notes (TikTok "what if" / science-simulator videos)
 
-## 2026-11-30
-Sources: socialpilot.co/blog/tiktok-trends (Nov 17 2026), opus.pro/blog/anatomy-of-a-viral-tiktok-2026,
-metricool.com/tiktok-hashtags, virlo.ai/trends/2026-11, plus WebSearch on hooks / TikTok SEO.
-- Trends now: seasonal/holiday (Christmas songs, "how X will look this year"), couple montages. No science
-  trend in top lists, but TikTok's 2026 forecast names "curiosity-driven discovery"; trends peak in 7–10 days.
-  → Lean into seasonal hooks (winter/cold/holidays in Dec) on evergreen science.
-- Hooks: lead with the outcome/stakes in the first 3 s; third-person "expert explainer" narration dominates top clips.
-- Captions: ~80% of viral clips burn in captions, ~79% animate them (we already do).
-- Length: viral median ~41 s, but we stay 62–72 s for Creator Rewards (60 s+) — keep pacing fast, twist at end.
-- Hashtags: Metricool/SocialPilot say 3–5 (1–2 broad + niche); OpusClip data says mixed niche+generic
-  beats niche-only (~2.5x) and #fyp correlates with more views. → use 5–6: #whatif #fyp + 1 broad science + niche.
-- TikTok SEO: put a searchable phrase in the caption (e.g. "what happens to your body in extreme cold").
-- Best times (OpusClip): weekdays 7am / 4pm ET; we post 18:00 ET (fine, keep consistent).
-- Decision: topic "What if you stepped outside at -40° in shorts?" — human-body + winter seasonal, varies
-  from the last two (space). Twist: it's Sunday, no mail.
-
-## 2026-12-01 (quick refresh; 11-30 notes still valid)
-Sources: opus.pro/blog/tiktok-hooks-that-go-viral-2026 (34.6k clips), explodingtopics.com/blog/tiktok-trends (Nov 2026 list),
-WebSearch on Dec 2026 trends / viral what-if hooks.
-- Best hook type = outcome/result shown in the first ~2 s (~2x the weakest type); weak openers: "Have you ever wondered...",
-  "Okay so...", "Hi everyone". First decision ~1.5 s → our hook line + a visual of the situation on frame 1 fits.
-- Exploding Topics Nov 2026 top growth is products/gadgets; still no science/what-if trend in top lists → evergreen +
-  curiosity framing, rotate categories.
-- Decision: "What if you shrank to the size of an ant?" — everyday-life/physics (square-cube law, air resistance,
-  surface tension, heat loss), giant-kitchen 3D set (new look after space x2 + winter). Twist: survives everything,
-  gets vacuumed by the buddy. CTA: "giant or even tinier next?" (two options).
-- Caption: question + teaser + searchable phrase ("what happens if you shrink... science explained"); 6 tags
-  (#whatif #fyp broad + #science #physics #learnontiktok + topic #ant).
-
-## 2026-12-02 (quick refresh; 11-30 / 12-01 notes still valid)
-Sources: socialpilot.co/blog/tiktok-trends (updated Dec 1 2026), nps.gov/deva weather-and-climate, ncei.noaa.gov
-earths-hottest-temperature, aafp.org/afp/2005/0601/p2133, nationalgeographic.com extreme-heat-body.
-- Trends Dec 1–10: holiday formats (#christmastree, #elfontheshelf, #adventcalendar, holiday hauls); still no science
-  trend in top lists → evergreen science + viewer requests; 3–5 hashtags (1–2 broad + niche) confirmed again.
-- Topic = open viewer request (Death Valley in winter clothes, @Saltwatercowboy). Facts verified: 134°F/57°C Furnace
-  Creek 10 Jul 1913 (WMO-certified 2012; questioned by some researchers → said "officially"); ground 201°F, 15 Jul 1972
-  (NPS); heat stroke core > 104°F/40°C, sweat up to ~1.5 L/h+ (AAFP); trapped sweat can't evaporate (NatGeo).
-- Hook "What if you wore a *parka* in Death Valley?"; opener line "This man is wearing a parka... in Death Valley."
-  Twist: hero ditches parka and recovers; buddy in shorts gets sunburnt ("Medium rare"). CTA: volcano or the Sun.
-- Tags: #whatif #fyp #science #deathvalley #extremeheat; caption with "what happens to your body in extreme heat".
+## 2026-11-30 → 12-02 (rolled-up summary)
+- Trends lists (SocialPilot, Virlo, Exploding Topics) never show a science/what-if trend → evergreen curiosity + seasonal angle + viewer requests.
+- Hooks: outcome/stakes shown in the first ~2 s beat every other type (OpusClip); weak: "Have you ever wondered...", "Okay so...". Burn in animated captions.
+- Hashtags: 3–6, 1–2 broad (#whatif #fyp) + niche. Caption = question + teaser + searchable phrase. Post 18:00 ET (keep consistent).
+- Episodes: -40° in shorts, ant size, parka in Death Valley (134°F official record 1913; ground 201°F 1972, NPS). Fact notes live in each script_<slug>.py.
 
 ## 2026-12-03 (quick refresh; 11-30 → 12-02 notes still valid)
 Sources: socialpilot.co/blog/tiktok-trends (early Dec 2026 list), scientificamerican.com "How to Swim in Molasses"
@@ -273,3 +238,16 @@ ready.gov/home-fires, usfa.fema.gov holiday fire page, ncosfm.gov home escape pl
 - Technique: core.js gained poseCrawl (hands-and-knees crawl / kneel, opt.up). Flames = MeshBasic cones (toneMapped false) with a growth threshold per cone; smoke = dark icosahedra
   with depthWrite ON (off looked like glass shards) whose lower edge is one parameter. Bright sets need a dark rug/ground (fire light blew out the white ones), and the hook gets
   its own dark band when it sits on flames. One interior set can hold room + door + hall: film the door from both sides.
+
+## 2026-12-24 (quick refresh; 12-17 → 12-23 notes still valid) — SURVIVAL EPISODE #3
+Sources: virlo.ai/trends/2026-12 (as of Dec 24), kone.com "Top 6 elevator myths debunked", otis.com "5 steps to take if your elevator stops",
+blog.technicalsafetybc.ca "Stuck elevator: 3 things you must know", science.howstuffworks.com question730 (4-8 cables, rail safeties).
+- Trends: couple montage + partying POV still peaking; piggyback flip, wearing vs styling, confetti pop rising; no science/survival trend. Real "stuck in an elevator" clips
+  regularly go viral (Daily Dot, Distractify, BroBible write-ups) → proven, relatable fear; set on Christmas Eve for the season.
+- No open viewer requests. Tree-fire CTA offered "rip current or a stuck elevator" → elevator. Rip current is still unmade (NWS facts in the 12-22 notes).
+- Facts: several steel cables, each alone can support a fully loaded car (KONE); cars are ventilated, air won't run out (KONE, Otis); hatch is not an escape route (KONE);
+  don't force doors, alarm/intercom, wait (Otis); a stuck car can start moving at any time (Technical Safety BC).
+- Opener line "This man is having Christmas dinner... in a broken elevator." Twist: help shows up and stays for dinner. CTA: lightning or an earthquake.
+- Tags: #whatif #fyp #elevator #survival #christmaseve. Caption keyword phrase "what to do if you're stuck in an elevator".
+- Technique: ep_lift.js = one cutaway world; the car stays at y = 0 and the SHAFT scrolls, so a move/jerk is a single parameter (sy). A dark blurred HUD band keeps the counter
+  readable on bright interiors. sfx.py gained "bell" (alarm) and "ding" (arrival chime).

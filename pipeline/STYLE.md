@@ -34,7 +34,7 @@ out in real time with simple figures, a live counter, calm narration, and a dry,
 - Viewer requests still come first; reshape a request into its real-life survival angle when it isn't one already
   (credit the viewer as usual). CTA = two concrete survival scenarios to pick from.
 - Don't repeat survival topics already in topics.md (avalanche, tornado, frozen lake, frozen lamppost, -40°,
-  Death Valley heat, meteor airburst).
+  Death Valley heat, meteor airburst, grizzly charge, Christmas tree fire, stuck elevator).
 
 ## Premise (most important)
 - Personal + specific + a little absurd: "What if YOU fell off a cruise ship?", "What if every human

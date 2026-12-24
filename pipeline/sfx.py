@@ -86,8 +86,21 @@ def glass():  # window shatter: sharp crack + a shower of high glassy tinkles
         seg = np.sin(2 * np.pi * f * tt) * np.exp(-tt * 45) * (0.2 + 0.25 * _rng.random()); L = min(len(seg), len(out) - i0); out[i0:i0 + L] += seg[:L]
     return out * 0.8
 
-KINDS = {"glass": glass, "splash": splash, "whale": whale, "clang": clang, "whoosh": whoosh, "pop": pop, "tick": tick, "sparkle": sparkle, "riser": riser, "impact": impact, "boing": boing}
-GAIN = {"glass": 0.7, "splash": 0.75, "whale": 0.4, "clang": 0.85, "whoosh": 0.55, "pop": 0.32, "tick": 0.25, "sparkle": 0.35, "riser": 0.5, "impact": 0.8, "boing": 0.45}
+def bell():  # elevator alarm bell: fast clapper on a small gong
+    t = _t(0.85); out = np.zeros(len(t))
+    for k in range(17):
+        i = int(k * 0.045 * SR); u = t[:len(t) - i]
+        out[i:] += sum(np.sin(2 * np.pi * f * u) * g for f, g in ((1180, .5), (2790, .3), (4310, .18))) * np.exp(-u * 16) * 0.3
+    return out * np.clip((0.85 - t) / 0.1, 0, 1)
+
+def ding():  # elevator arrival chime: two soft notes
+    out = np.zeros(int(1.3 * SR))
+    for i, f in enumerate((1046.5, 784)):
+        t = _t(0.9); a = int(i * 0.28 * SR); out[a:a + len(t)] += (np.sin(2 * np.pi * f * t) + .3 * np.sin(4 * np.pi * f * t)) * np.exp(-t * 5) * .45
+    return out
+
+KINDS = {"bell": bell, "ding": ding, "glass": glass, "splash": splash, "whale": whale, "clang": clang, "whoosh": whoosh, "pop": pop, "tick": tick, "sparkle": sparkle, "riser": riser, "impact": impact, "boing": boing}
+GAIN = {"bell": 0.4, "ding": 0.55, "glass": 0.7, "splash": 0.75, "whale": 0.4, "clang": 0.85, "whoosh": 0.55, "pop": 0.32, "tick": 0.25, "sparkle": 0.35, "riser": 0.5, "impact": 0.8, "boing": 0.45}
 
 def events(meta, script_module=None):
     """Auto SFX timeline from timing.json (+ optional episode extras)."""

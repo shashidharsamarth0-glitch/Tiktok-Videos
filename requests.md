@@ -6,6 +6,7 @@ WebSearch and hedge where the record is disputed. Credit the viewer in the capti
 and add the date + video file.
 
 ## Open
+- [ ] 2026-12-25 — What if an earthquake hit while you're in bed? (display name "🎄🤶🏼 maciewhaaa 🤶🏼🎄", "Earthquake!!" — reply to the elevator video's CTA; credit as "maciewhaaa", @handle not confirmed) → survival mode: teach the correct steps from USGS / FEMA / Red Cross / Ready.gov; verify them first
 
 ## Done
 - [x] 2026-12-19 — What if you met a megalodon? (@twinkletoes_pep9, "Megalodon" — reply to the meteor video's CTA) → made 2026-12-21, videos/2026-12-21-megalodon.mp4

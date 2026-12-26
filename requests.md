@@ -7,6 +7,7 @@ and add the date + video file.
 
 ## Open
 - [ ] 2026-12-25 — What if an earthquake hit while you're in bed? (display name "🎄🤶🏼 maciewhaaa 🤶🏼🎄", "Earthquake!!" — reply to the elevator video's CTA; credit as "maciewhaaa", @handle not confirmed) → survival mode: teach the correct steps from USGS / FEMA / Red Cross / Ready.gov; verify them first
+- [ ] 2026-12-26 — What if your house caught fire while you were asleep upstairs? (@_.kee.loveroscoe._, "House fire") → survival mode; must differ from the 2026-12-23 Christmas tree fire (that one: living room, stay low, check door, get out): here the hallway is blocked, so the story is being trapped in a bedroom + smoke alarm + closed door + window. Steps from NFPA / USFA / Red Cross; verify them first
 
 ## Done
 - [x] 2026-12-19 — What if you met a megalodon? (@twinkletoes_pep9, "Megalodon" — reply to the meteor video's CTA) → made 2026-12-21, videos/2026-12-21-megalodon.mp4
